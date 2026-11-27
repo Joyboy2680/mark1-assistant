@@ -1,0 +1,78 @@
+name: CI & Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  test-backend-and-ui:
+    name: Pytest & UI Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend & test dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run FastAPI + Thai Date-Time + Sandbox Test Suite
+        working-directory: backend
+        run: pytest -v
+
+      - name: Validate GitHub Pages JS Syntax
+        run: |
+          python3 -c '
+          import re, pathlib, subprocess, tempfile
+          html = pathlib.Path("docs/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
+          assert len(scripts) == 1, "Expected 1 inline script block"
+          with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+              f.write(scripts[0])
+              js_path = f.name
+          subprocess.run(["node", "--check", js_path], check=True)
+          print("GitHub Pages JS syntax verified!")
+          '
+
+  deploy-pages:
+    name: Deploy Web Console to GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test-backend-and-ui
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static site artifact (docs/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "docs"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

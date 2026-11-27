@@ -1,0 +1,13 @@
+{
+  "name": "Personal Assistant Mark 1 (FastAPI + Web Sandbox)",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "postCreateCommand": "cd backend && python -m venv .venv && .venv/bin/pip install -e '.[dev]' && if [ ! -f .env ]; then printf 'APP_ENV=development\\nAPP_TIMEZONE=Asia/Bangkok\\nDATABASE_URL=sqlite:///./mark1_sandbox.db\\nTELEGRAM_BOT_TOKEN=123456789:CODESPACES_SANDBOX_TOKEN\\nTELEGRAM_WEBHOOK_SECRET=mark1-codespaces-webhook-secret\\nALLOWED_TELEGRAM_CHAT_ID=10000001\\nTELEGRAM_DRY_RUN=true\\nENABLE_WEB_SANDBOX=true\\n' > .env; fi",
+  "postAttachCommand": "cd backend && .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "Mark 1 Web Console & FastAPI",
+      "onAutoForward": "openPreview"
+    }
+  }
+}

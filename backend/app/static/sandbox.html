@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Assistant Mark 1 — Step 1 Web Test Console</title>
+  <meta
+    name="description"
+    content="Interactive Step 1 verification workbench for Personal Assistant Mark 1: test Telegram Fast-Path commands, Thai relative dates, inline buttons, and SQL audit logs."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/sandbox.css" />
+</head>
+<body>
+  <header class="workbench-header">
+    <div class="brand-group">
+      <h1 class="brand-title">Personal Assistant Mark 1</h1>
+      <span class="brand-subtitle">Step 1 Verification Console — Deterministic Fast-Path &amp; Thai Date Engine</span>
+    </div>
+    <div class="header-meta">
+      <span id="clock-readout" class="meta-readout">Asia/Bangkok: --:--:--</span>
+      <span id="engine-readout" class="meta-readout">DB: Connecting...</span>
+      <button id="btn-reset-sandbox" type="button" class="btn btn-danger-subtle">
+        ล้างข้อมูลทดสอบ (Reset)
+      </button>
+    </div>
+  </header>
+
+  <main class="workbench-grid">
+    <!-- Left Column: Telegram Bot Interactive Simulator -->
+    <section class="panel chat-simulator" aria-labelledby="sim-heading">
+      <div class="panel-header">
+        <h2 id="sim-heading" class="panel-heading">Telegram Bot Simulator (Live FastAPI Webhook)</h2>
+        <button id="btn-send-help" type="button" class="btn">/help</button>
+      </div>
+
+      <div id="toast-banner" class="toast-banner" hidden></div>
+
+      <div id="chat-stream" class="chat-stream" role="log" aria-live="polite">
+        <div class="empty-chat-hint">
+          <strong>พร้อมทดสอบ Step 1 แบบ End-to-End</strong><br />
+          คลิกปุ่มตัวอย่างด้านล่าง หรือพิมพ์คำสั่งภาษาไทย เช่น
+          <code>+ จ่ายค่าไฟ พรุ่งนี้ 10:00 !ด่วน</code> เพื่อเรียก
+          <code>POST /webhook/telegram</code> จริงบน FastAPI ทันที
+        </div>
+      </div>
+
+      <div class="preset-strip" aria-label="ตัวอย่างคำสั่งทดสอบภาษาไทย">
+        <button type="button" class="preset-chip" id="chip-tmr" data-cmd="+ จ่ายค่าไฟ พรุ่งนี้ 10:00 !ด่วน">
+          + พรุ่งนี้ 10:00 !ด่วน
+        </button>
+        <button type="button" class="preset-chip" id="chip-maruen" data-cmd="+ นัดหมอฟัน มะรืน บ่าย 2 ครึ่ง">
+          + มะรืน บ่าย 2 ครึ่ง
+        </button>
+        <button type="button" class="preset-chip" id="chip-next-fri" data-cmd="+ ส่งรายงาน ศุกร์หน้า 09.30 น.">
+          + ศุกร์หน้า 09.30 น.
+        </button>
+        <button type="button" class="preset-chip" id="chip-rel-2h" data-cmd="+ ปิดเตาอบ อีก 2 ชั่วโมง">
+          + อีก 2 ชั่วโมง
+        </button>
+        <button type="button" class="preset-chip" id="chip-be-year" data-cmd="+ ยื่นภาษี 15/12/2569 ทุ่มครึ่ง">
+          + 15/12/2569 ทุ่มครึ่ง
+        </button>
+        <button type="button" class="preset-chip" id="chip-today" data-cmd="/today">
+          /today
+        </button>
+        <button type="button" class="preset-chip" id="chip-list" data-cmd="/list">
+          /list
+        </button>
+      </div>
+
+      <form id="chat-form" class="chat-composer" autocomplete="off">
+        <input
+          id="chat-input"
+          class="chat-input"
+          type="text"
+          placeholder="พิมพ์เช่น + ซื้อกาแฟ อีก 45 นาที หรือ /done 1 ..."
+          aria-label="ข้อความส่งเข้าบอท"
+        />
+        <button id="btn-send-msg" type="submit" class="btn btn-primary">ส่งข้อความ</button>
+      </form>
+    </section>
+
+    <!-- Right Column: Live SQL State & Security Guardrails Inspector -->
+    <section class="panel" aria-labelledby="inspector-heading">
+      <div class="panel-header">
+        <h2 id="inspector-heading" class="panel-heading">Database &amp; Guardrail Inspector</h2>
+        <button id="btn-refresh-state" type="button" class="btn">รีเฟรชข้อมูล</button>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button
+          id="tab-btn-tasks"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="tab-btn active"
+          data-tab="tasks"
+        >
+          ตาราง tasks (<span id="count-tasks">0</span>)
+        </button>
+        <button
+          id="tab-btn-logs"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn"
+          data-tab="logs"
+        >
+          ตาราง inbox_logs (<span id="count-logs">0</span>)
+        </button>
+        <button
+          id="tab-btn-probes"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          class="tab-btn"
+          data-tab="probes"
+        >
+          ทดสอบความปลอดภัย &amp; Idempotency
+        </button>
+      </div>
+
+      <div class="inspector-body">
+        <!-- Pane 1: tasks -->
+        <div id="pane-tasks" class="tab-pane">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>ชื่องาน (Title)</th>
+                  <th>สถานะ</th>
+                  <th>ความสำคัญ</th>
+                  <th>กำหนดเวลา (Asia/Bangkok)</th>
+                  <th>ค่าจริงใน DB (UTC)</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 2: inbox_logs -->
+        <div id="pane-logs" class="tab-pane" hidden>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Log ID</th>
+                  <th>Update ID</th>
+                  <th>ข้อความดิบ (raw_text)</th>
+                  <th>Intent &amp; Status</th>
+                  <th>Latency</th>
+                  <th>Parsed Payload</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pane 3: Security & Dedupe Probes -->
+        <div id="pane-probes" class="tab-pane" hidden>
+          <div class="probe-list">
+            <div class="probe-row">
+              <div class="probe-info">
+                <h3>1. ทดสอบ Webhook Retry ซ้ำ (Duplicate update_id)</h3>
+                <p>ส่ง <code>update_id</code> ล่าสุดซ้ำอีกครั้ง เพื่อพิสูจน์ว่าไม่สร้างงานเบิ้ลในฐานข้อมูล</p>
+              </div>
+              <button id="btn-probe-duplicate" type="button" class="btn">
+                ยิงซ้ำ update_id ล่าสุด
+              </button>
+            </div>
+
+            <div class="probe-row">
+              <div class="probe-info">
+                <h3>2. ทดสอบคนอื่นแอบทักบอท (Unauthorized Chat ID)</h3>
+                <p>จำลองข้อความจาก <code>chat_id=77777777</code> ที่ไม่ตรงกับ <code>ALLOWED_TELEGRAM_CHAT_ID</code></p>
+              </div>
+              <button id="btn-probe-chat" type="button" class="btn">
+                จำลอง Chat ID แปลกปลอม
+              </button>
+            </div>
+
+            <div class="probe-row">
+              <div class="probe-info">
+                <h3>3. ทดสอบปลอมแปลง Webhook Secret Header</h3>
+                <p>ส่ง <code>X-Telegram-Bot-Api-Secret-Token</code> ผิดค่า ต้องถูกปฏิเสธด้วย HTTP 403</p>
+              </div>
+              <button id="btn-probe-secret" type="button" class="btn">
+                จำลอง Secret ผิดค่า
+              </button>
+            </div>
+          </div>
+
+          <div id="probe-result-box" class="probe-output">
+            คลิกปุ่มด้านบนเพื่อดูผลลัพธ์จริงจาก /webhook/telegram ...
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/sandbox.js"></script>
+</body>
+</html>
