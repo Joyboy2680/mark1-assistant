@@ -48,6 +48,14 @@ class Settings(BaseSettings):
         default=True,
         description="Serve interactive Step 1 Web Sandbox UI at `/` for browser testing.",
     )
+    gemini_api_key: str = Field(
+        default="",
+        description="Optional Gemini API key enabling Gemini 2.5 Flash structured parsing.",
+    )
+    gemini_model: str = Field(
+        default="gemini-2.5-flash",
+        description="Gemini model used for structured multi-intent parsing.",
+    )
 
     @field_validator("app_timezone")
     @classmethod

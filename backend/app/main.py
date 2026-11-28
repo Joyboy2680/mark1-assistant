@@ -19,6 +19,7 @@ from app.repositories.sqlite_repo import SqliteTaskRepository
 from app.routers.sandbox import SandboxChatRecorder, router as sandbox_router
 from app.routers.telegram_webhook import router as telegram_router
 from app.routers.web_operator import router as web_operator_router
+from app.services.gemini_parser import GeminiStructuredParser
 from app.services.telegram_client import TelegramBotClient
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -35,6 +36,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     http_client = httpx.AsyncClient()
     app.state.http_client = http_client
+    app.state.ai_parser = GeminiStructuredParser(
+        http_client=http_client,
+        api_key=settings.gemini_api_key,
+        model=settings.gemini_model,
+    )
     tg_client = TelegramBotClient(
         bot_token=settings.telegram_bot_token,
         http_client=http_client,

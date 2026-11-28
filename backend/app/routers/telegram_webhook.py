@@ -37,6 +37,7 @@ def get_utc_clock() -> Callable[[], datetime]:
 @router.post("/webhook/telegram")
 async def telegram_webhook(
     update: TelegramUpdate,
+    request: Request = None,  # type: ignore[assignment]
     settings: Settings = Depends(get_settings),
     repo: TaskRepositoryProtocol = Depends(get_task_repo),
     telegram: TelegramClientProtocol = Depends(get_telegram_client),
@@ -56,7 +57,8 @@ async def telegram_webhook(
         # Return 200 OK so Telegram does not retry unauthorized chats
         return {"ok": True, "status": "ignored_unauthorized_chat"}
 
-    service = FastPathService(repo=repo, telegram=telegram, tz=settings.tzinfo)
+    ai_parser = getattr(request.app.state, "ai_parser", None) if request is not None else None
+    service = FastPathService(repo=repo, telegram=telegram, tz=settings.tzinfo, ai_parser=ai_parser)
     try:
         result = await service.process_update(update, now_utc=clock())
         return {"ok": True, **result}

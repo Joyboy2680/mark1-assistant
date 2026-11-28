@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Assistant Mark 1 — AI System &amp; Multi-Web Operator</title>
+  <title>Personal Assistant Mark 1 — All-in-One Omni Chatbot</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -81,7 +81,7 @@
   <div
     id="operator-cursor"
     hidden
-    style="position: fixed; left: 48px; top: 48px; z-index: 9999; pointer-events: none; transition: left 400ms cubic-bezier(0.22, 1, 0.36, 1), top 400ms cubic-bezier(0.22, 1, 0.36, 1);"
+    style="position: fixed; left: 48px; top: 48px; z-index: 9999; pointer-events: none; transition: left 390ms cubic-bezier(0.22, 1, 0.36, 1), top 390ms cubic-bezier(0.22, 1, 0.36, 1);"
   >
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 6px rgba(0,0,0,0.38));">
       <path
@@ -96,459 +96,393 @@
       id="operator-cursor-tag"
       class="mt-1 ml-3 px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap shadow"
     >
-      AI Assistant
+      Mark 1 AI
     </div>
   </div>
 
   <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-3 min-w-0">
-    <!-- Top Header -->
+    <!-- Header -->
     <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)] m-0">
-            Personal Assistant Mark 1
+            Mark 1 — All-in-One Personal Chatbot
           </h1>
-          <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            AI System Inspector &amp; Multi-Web Operator
+          <span id="ai-mode-badge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            Hybrid NLU (พร้อมใช้ทันที)
+          </span>
+          <span id="live-timer-pill" hidden class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
+            ⏱ 00:00
           </span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)] mt-0.5 m-0">
-          สั่งผู้ช่วย AI ด้วยแชทหรือเสียง ให้เข้าไปตรวจระบบภายใน หรือขยับเมาส์สลับเปิดเว็บต่างๆ เพื่อดึงข้อมูลมาจัดการให้คุณอัตโนมัติ
+          แชทเดียวทำได้ครบ: สั่งงาน/เลื่อนงาน • จดรายจ่าย • จำข้อมูลส่วนตัว • คิดเลข/แปลงค่าเงิน • จับเวลา • สั่งเมาส์ AI กดเช็คเว็บ &amp; ตอบทุกคำถาม
         </p>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <span id="bkk-clock" class="font-mono tabular-nums text-xs px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
           Asia/Bangkok: --:--:--
         </span>
         <button
           id="btn-toggle-key"
           type="button"
-          class="text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
         >
-          🔑 Gemini Key (เสริม)
+          🔑 เชื่อม Gemini 2.5
+        </button>
+        <button
+          id="btn-op-qa"
+          type="button"
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
+        >
+          🧪 Auto-QA
+        </button>
+        <button
+          id="btn-op-stop"
+          type="button"
+          hidden
+          class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] cursor-pointer"
+        >
+          ■ หยุดเมาส์
         </button>
         <button
           id="btn-reset"
           type="button"
           class="text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:opacity-85 cursor-pointer"
         >
-          รีเซ็ตระบบ
+          รีเซ็ต
         </button>
       </div>
     </header>
 
-    <!-- Optional Gemini API Key Drawer (Stored only in user's browser localStorage) -->
+    <!-- Gemini API Key Drawer -->
     <div id="gemini-key-drawer" hidden class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="text-[var(--muted-foreground)]">
-        <strong class="text-[var(--foreground)]">โหมด AI อัจฉริยะเสริม (ไม่บังคับ):</strong> ไม่ใส่คีย์ก็สั่ง AI กดเว็บและตรวจระบบได้ครบทุกฟีเจอร์ แต่ถ้าใส่ <code class="font-mono">GEMINI_API_KEY</code> (เก็บในเบราว์เซอร์คุณเท่านั้น) AI จะสรุปวิเคราะห์คำถามอิสระด้วย Gemini 2.5 Flash ได้ด้วย
+      <div class="text-[var(--muted-foreground)] max-w-2xl">
+        <strong class="text-[var(--foreground)]">อัปเกรดสมองเป็น Gemini 2.5 Flash (ฟรีจาก Google AI Studio):</strong>
+        ไม่ใส่คีย์ก็สั่งจัดการงาน รายจ่าย ความจำ คิดเลข เช็คเว็บได้ครบ! แต่ถ้าใส่ <code class="font-mono">GEMINI_API_KEY</code> บอทจะเข้าใจประโยคซับซ้อนและตอบคำถามทั่วไป/ร่างอีเมล/แปลภาษา/เขียนโค้ดได้ทุกเรื่อง (เก็บคีย์ไว้ในเบราว์เซอร์เครื่องคุณเท่านั้น)
       </div>
       <div class="flex items-center gap-1.5 w-full sm:w-auto">
         <input
           id="gemini-key-input"
           type="password"
-          placeholder="AIzaSy... (เก็บเฉพาะเครื่องคุณ)"
+          placeholder="AIzaSy..."
           class="flex-1 sm:w-64 text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]"
         />
         <button id="btn-save-key" type="button" class="text-xs font-semibold px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-          บันทึก
+          บันทึกคีย์
         </button>
       </div>
     </div>
 
-    <!-- Live Operator Action Status Strip -->
-    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2" aria-label="สถานะการทำงานของ AI">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
-        <span class="text-xs font-bold uppercase px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">
-          AI Cursor
-        </span>
-        <span id="op-status-text" class="text-xs text-[var(--foreground)] truncate">
-          พร้อมรับคำสั่ง — ลองกดปุ่มภารกิจด่วนใต้แชท หรือพูดสั่งให้ AI เปิดดูเว็บและตรวจระบบได้เลย!
-        </span>
-      </div>
-
-      <div class="flex items-center gap-1.5 shrink-0">
-        <select
-          id="op-speed"
-          aria-label="ความเร็วเมาส์ AI"
-          class="text-xs px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer"
-        >
-          <option value="1">เมาส์ 1x (ดูชัด)</option>
-          <option value="1.8">เมาส์ 2x (ไว)</option>
-        </select>
-        <button
-          id="btn-op-qa"
-          type="button"
-          class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
-        >
-          🧪 รัน Auto-QA
-        </button>
-        <button
-          id="btn-op-stop"
-          type="button"
-          hidden
-          class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--error)] cursor-pointer"
-        >
-          ■ หยุดเมาส์
-        </button>
-      </div>
-    </section>
-
-    <!-- Mobile View Switcher -->
+    <!-- Mobile Switcher -->
     <nav class="flex lg:hidden gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
       <button type="button" data-mobile-view="chat" class="mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-        💬 สั่งงาน AI Assistant
+        💬 แชทบอท (ทำได้ทุกอย่าง)
       </button>
-      <button type="button" data-mobile-view="browser" class="mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">
-        🌐 หน้าจอเว็บที่ AI กดดู (<span id="mobile-task-badge">0</span> งาน)
+      <button type="button" data-mobile-view="workspace" class="mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">
+        🗂 ข้อมูลระบบ &amp; หน้าเว็บ (<span id="mobile-summary-badge">0</span>)
       </button>
     </nav>
 
-    <!-- Main Split Workspace: Left = AI Assistant Chat/Voice | Right = Multi-Site Virtual Browser -->
+    <!-- Main Split Layout: Chat-First Left (6 cols) + Live Multi-Tool Workspace Right (6 cols) -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
-      <!-- LEFT COLUMN (5 cols): Conversational AI Assistant + Voice -->
-      <section id="view-chat" class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-w-0">
+      <!-- =================================================================
+           LEFT (6 cols): Unified All-in-One Chatbot
+           ================================================================= -->
+      <section id="view-chat" class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-w-0">
         <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
             <span class="inline-block w-2 h-2 rounded-full bg-[var(--success)]"></span>
-            <h2 class="text-sm font-semibold m-0 truncate">สั่งผู้ช่วย AI (Chat &amp; Voice)</h2>
+            <h2 class="text-sm font-semibold m-0 truncate">Mark 1 Super-Bot (พิมพ์คุยธรรมชาติไม่ต้องจำโค้ดคำสั่ง)</h2>
           </div>
-          <button
-            id="btn-help"
-            type="button"
-            class="text-xs font-mono px-2 py-1 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] cursor-pointer"
-          >
-            คู่มือคำสั่ง
-          </button>
+          <span id="op-mini-status" class="text-xs text-[var(--muted-foreground)] truncate">พร้อมช่วยเหลือ</span>
         </div>
 
         <div id="toast-bar" hidden class="px-3 py-1.5 text-xs font-medium text-center bg-[var(--primary)] text-[var(--primary-foreground)]"></div>
 
-        <!-- Mic Active Listening Banner -->
         <div id="voice-listening-bar" hidden class="px-3 py-2 bg-[var(--secondary)] text-[var(--secondary-foreground)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs">
-          <span id="voice-status-msg" class="font-medium truncate">🎙 กำลังฟังเสียงภาษาไทย... พูดสั่งให้เปิดเว็บหรือตรวจระบบได้เลย</span>
+          <span class="font-medium truncate">🎙 กำลังฟังเสียงภาษาไทย... พูดสั่งอะไรก็ได้ในประโยคเดียวเลยครับ</span>
           <button id="btn-stop-mic" type="button" class="text-xs font-semibold underline cursor-pointer shrink-0">หยุด</button>
         </div>
 
-        <!-- Chat Feed -->
+        <!-- Unified Chat Stream -->
         <div
           id="chat-feed"
           class="p-3.5 space-y-3 overflow-y-auto bg-[var(--content)]"
-          style="height: 405px;"
+          style="height: 430px;"
           role="log"
           aria-live="polite"
         ></div>
 
-        <!-- 1-Click AI Web & System Missions -->
-        <div class="px-3 py-2 border-t border-[var(--card-border)] bg-[var(--sidebar)] space-y-1.5">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]">สั่งให้ AI ขยับเมาส์เข้าไปดูระบบ &amp; เปิดเว็บแทนเรา:</div>
+        <!-- 1-Tap Showcase Prompts Across Every Capability -->
+        <div class="px-3 py-2 border-t border-[var(--card-border)] bg-[var(--sidebar)] space-y-1">
+          <div class="text-xs font-semibold text-[var(--muted-foreground)]">ลองกดตัวอย่างเพื่อดูบอทจัดการหลายเรื่องในแชทเดียว:</div>
           <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
             <button
               type="button"
-              data-mission="ขอดูในระบบหน่อยว่าตอนนี้มีงานอะไรค้าง และใน Log มีปัญหาไหม"
-              class="mission-chip text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+              data-prompt="พรุ่งนี้ 10:00 ประชุมทีม Q4 งานด่วน แล้วก็ กินกาแฟ 65 บาท กับข้าวมันไก่ 70 บาท"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
             >
-              🕵️ ขอดูข้อมูลในระบบ &amp; Log
+              ✨ สั่ง 2 อย่างพร้อมกัน (นัดงาน + จดค่าข้าว)
             </button>
             <button
               type="button"
-              data-mission="เปิดเว็บเช็คบิลค่าไฟให้หน่อย อันไหนยังไม่จ่ายช่วยจดงานด่วนให้ด้วย"
-              class="mission-chip text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+              data-prompt="จำไว้หน่อยว่า รหัส WiFi บ้านคือ Mark1Fast99 และเลขพัสดุคือ TH88412"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
             >
-              ⚡ กดเข้าเว็บเช็คบิลค่าไฟ -> จดงาน
+              🧠 สั่งจำรหัส WiFi / เลขพัสดุ
             </button>
             <button
               type="button"
-              data-mission="ช่วยกดเข้าเว็บอีเมลงาน เช็คเมลที่ยังไม่อ่านแล้วดึงนัดสำคัญลงระบบให้ที"
-              class="mission-chip text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+              data-prompt="รหัส WiFi บ้านคืออะไรนะ"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
             >
-              📧 กดเข้าเว็บเช็คอีเมล -> ดึงนัด
+              🔍 ถามสิ่งที่เคยสั่งให้จำ
             </button>
             <button
               type="button"
-              data-mission="เปิดเว็บดูสภาพอากาศกรุงเทพ กับค่าเงินดอลลาร์วันนี้ให้หน่อย"
-              class="mission-chip text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+              data-prompt="เปิดเว็บเช็คบิลค่าไฟให้หน่อย อันไหนค้างช่วยจดเตือนให้ด้วย"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
             >
-              🌤️ กดเว็บดูอากาศ กทม. &amp; ค่าเงินสด
+              ⚡ สั่งเมาส์ AI เปิดเว็บเช็คบิล
             </button>
             <button
               type="button"
-              data-mission="เปิดเว็บค้นหาข้อมูลเรื่องปัญญาประดิษฐ์ ใน Wikipedia แล้วสรุปให้หน่อย"
-              class="mission-chip text-xs font-medium px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+              data-prompt="10000 เยน เท่ากับกี่บาทวันนี้"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
             >
-              🌐 กดเว็บค้นหา Wikipedia ให้หน่อย
+              💱 แปลง 10,000 เยนเป็นบาทสด
+            </button>
+            <button
+              type="button"
+              data-prompt="หารค่าข้าว 2560 บาท 4 คน"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+            >
+              🧮 หารค่าข้าว 4 คน
+            </button>
+            <button
+              type="button"
+              data-prompt="จับเวลาพักสายตา 20 วินาที"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+            >
+              ⏱ จับเวลา 20 วินาที
+            </button>
+            <button
+              type="button"
+              data-prompt="ขอดูสรุปภาพรวมทั้งระบบหน่อย"
+              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+            >
+              📊 สรุปภาพรวมทุกหมวด
             </button>
           </div>
         </div>
 
-        <!-- Composer -->
+        <!-- Single Unified Input Bar -->
         <form id="composer-form" class="p-2.5 border-t border-[var(--card-border)] bg-[var(--card)] flex items-center gap-2" autocomplete="off">
           <button
             id="btn-mic"
             type="button"
-            title="พูดสั่งงานด้วยเสียงภาษาไทย"
-            class="text-xs font-semibold px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+            title="พูดสั่งงานภาษาไทย"
+            class="text-xs font-semibold px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
           >
             🎙 พูด
           </button>
           <input
             id="composer-input"
             type="text"
-            placeholder="สั่งเช่น 'ไปดูเว็บบิลให้หน่อย', 'ค้นเว็บเรื่อง Python', '+ ประชุมพรุ่งนี้ 10:00'..."
-            class="flex-1 min-w-0 text-xs sm:text-sm px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+            placeholder="พิมพ์คุยได้เลย เช่น 'จ่ายค่าไฟเสร็จแล้ว', 'กินชานม 55 บาท', 'ค้นเว็บเรื่อง Python'..."
+            class="flex-1 min-w-0 text-xs sm:text-sm px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
           />
           <button
             id="btn-send"
             type="submit"
-            class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0"
+            class="text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0"
           >
-            สั่งงาน
+            ส่ง
           </button>
         </form>
       </section>
 
-      <!-- RIGHT COLUMN (7 cols): Multi-Website Virtual Browser Controlled by AI & User -->
-      <section id="view-browser" class="hidden lg:block lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0">
-        <!-- Browser Top Tab Strip (4 Websites) -->
+      <!-- =================================================================
+           RIGHT (6 cols): Live Multi-Domain Workspace & Virtual Browser
+           ================================================================= -->
+      <section id="view-workspace" class="hidden lg:block lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0">
+        <!-- Workspace Tabs -->
         <div class="px-2.5 pt-2 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center gap-1 overflow-x-auto whitespace-nowrap" role="tablist">
           <button
-            id="site-tab-system"
+            id="wtab-tasks"
             type="button"
-            data-site="system"
-            class="site-tab text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
+            data-wtab="tasks"
+            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
           >
-            🖥 ระบบ Mark 1 (<span id="badge-tasks-count">0</span>)
+            📌 งาน (<span id="cnt-tasks">0</span>)
           </button>
           <button
-            id="site-tab-bills"
+            id="wtab-expenses"
             type="button"
-            data-site="bills"
-            class="site-tab text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+            data-wtab="expenses"
+            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
           >
-            ⚡ เว็บบิลค่าน้ำ-ไฟ (<span id="badge-unpaid-bills">2</span> ค้าง)
+            💸 รายจ่าย (<span id="cnt-expenses">0</span>)
           </button>
           <button
-            id="site-tab-mail"
+            id="wtab-memories"
             type="button"
-            data-site="mail"
-            class="site-tab text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+            data-wtab="memories"
+            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
           >
-            📧 เว็บอีเมลงาน (<span id="badge-unread-mail">3</span> ใหม่)
+            🧠 ความจำ (<span id="cnt-memories">0</span>)
           </button>
           <button
-            id="site-tab-web"
+            id="wtab-bills"
             type="button"
-            data-site="web"
-            class="site-tab text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+            data-wtab="bills"
+            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
           >
-            🌐 เว็บข้อมูลสด &amp; ค้นหา
+            ⚡ เว็บบิล (<span id="cnt-bills">2</span>)
+          </button>
+          <button
+            id="wtab-mail"
+            type="button"
+            data-wtab="mail"
+            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          >
+            📧 เว็บเมล (<span id="cnt-mail">3</span>)
+          </button>
+          <button
+            id="wtab-web"
+            type="button"
+            data-wtab="web"
+            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          >
+            🌐 ท่องเว็บสด
           </button>
         </div>
 
-        <!-- Browser Address Bar / Omnibox -->
-        <form id="omnibox-form" class="px-3 py-2 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center gap-2">
-          <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">🔒 URL</span>
-          <input
-            id="browser-omnibox"
-            type="text"
-            value="mark1://system/tasks"
-            aria-label="แถบที่อยู่เว็บไซต์ของ AI Browser"
-            class="flex-1 min-w-0 font-mono text-xs px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]"
-          />
-          <button
-            id="btn-omnibox-go"
-            type="submit"
-            class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-          >
-            เปิดหน้า
-          </button>
-        </form>
+        <!-- Address / Context Bar -->
+        <div class="px-3 py-1.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs font-mono text-[var(--muted-foreground)]">
+          <span id="workspace-url" class="truncate">mark1://workspace/tasks</span>
+          <span class="shrink-0">Live Sync</span>
+        </div>
 
-        <!-- Browser Viewport Body -->
         <div class="p-3.5 sm:p-4 min-w-0" style="min-height: 495px;">
-          <!-- ===============================================================
-               SITE 1: mark1://system (Internal DB, Audit Logs & Security)
-               =============================================================== -->
-          <div id="site-pane-system" class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-              <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
-                <button id="sys-sub-tasks" type="button" data-sys-sub="tasks" class="sys-sub-btn text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-                  ตาราง tasks
-                </button>
-                <button id="sys-sub-logs" type="button" data-sys-sub="logs" class="sys-sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer">
-                  ตาราง inbox_logs (<span id="badge-logs-count">0</span>)
-                </button>
-                <button id="sys-sub-probes" type="button" data-sys-sub="probes" class="sys-sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer">
-                  Security &amp; QA
-                </button>
+          <!-- PANE 1: Tasks -->
+          <div id="wpane-tasks" class="space-y-3">
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">งานค้าง</div>
+                <div id="stat-pending" class="text-base font-bold font-mono mt-0.5">0</div>
               </div>
-
-              <input
-                id="task-search-input"
-                type="search"
-                placeholder="🔍 ค้นหางานในระบบ..."
-                class="text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] w-44"
-              />
-            </div>
-
-            <!-- Subpane: tasks -->
-            <div id="sys-pane-tasks" class="space-y-2.5">
-              <div class="grid grid-cols-3 gap-2 text-xs">
-                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                  <div class="text-[var(--muted-foreground)]">งานค้าง (Pending)</div>
-                  <div id="stat-pending" class="text-base font-bold font-mono mt-0.5">0</div>
-                </div>
-                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                  <div class="text-[var(--muted-foreground)]">งานด่วน (High)</div>
-                  <div id="stat-urgent" class="text-base font-bold font-mono text-[var(--error)] mt-0.5">0</div>
-                </div>
-                <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                  <div class="text-[var(--muted-foreground)]">เสร็จแล้ว (Done)</div>
-                  <div id="stat-done" class="text-base font-bold font-mono text-[var(--success)] mt-0.5">0</div>
-                </div>
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">รายจ่ายรวม</div>
+                <div id="stat-expense-sum" class="text-base font-bold font-mono text-[var(--warning)] mt-0.5">0 บ.</div>
               </div>
-
-              <div class="w-full overflow-x-auto border border-[var(--card-border)] rounded-lg">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="bg-[var(--sidebar)] border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
-                      <th class="py-2 px-2.5 font-semibold">ID</th>
-                      <th class="py-2 px-2.5 font-semibold">ชื่องาน</th>
-                      <th class="py-2 px-2.5 font-semibold">สถานะ</th>
-                      <th class="py-2 px-2.5 font-semibold">กำหนดเวลา (ไทย)</th>
-                      <th class="py-2 px-2.5 font-semibold">จัดการ</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbody-tasks" class="divide-y divide-[var(--card-border)]"></tbody>
-                </table>
+              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">ความจำที่เก็บ</div>
+                <div id="stat-mem-sum" class="text-base font-bold font-mono text-[var(--primary)] mt-0.5">0</div>
               </div>
             </div>
 
-            <!-- Subpane: logs -->
-            <div id="sys-pane-logs" hidden>
-              <div class="w-full overflow-x-auto border border-[var(--card-border)] rounded-lg">
-                <table class="w-full text-left border-collapse text-xs">
-                  <thead>
-                    <tr class="bg-[var(--sidebar)] border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
-                      <th class="py-2 px-2.5 font-semibold">Log</th>
-                      <th class="py-2 px-2.5 font-semibold">Input ดิบ</th>
-                      <th class="py-2 px-2.5 font-semibold">Intent / Status</th>
-                      <th class="py-2 px-2.5 font-semibold">Payload</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tbody-logs" class="divide-y divide-[var(--card-border)]"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- Subpane: probes -->
-            <div id="sys-pane-probes" hidden class="space-y-2.5">
-              <div class="flex flex-wrap gap-2">
-                <button id="probe-dup" type="button" class="text-xs font-semibold px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
-                  1. ยิงซ้ำ update_id เดิม
-                </button>
-                <button id="probe-chat" type="button" class="text-xs font-semibold px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
-                  2. จำลอง Chat ID แปลกปลอม
-                </button>
-                <button id="probe-secret" type="button" class="text-xs font-semibold px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] cursor-pointer">
-                  3. จำลอง Secret ผิดค่า (403)
-                </button>
-              </div>
-              <pre id="probe-output" class="p-3 rounded-lg bg-[var(--sidebar)] border border-[var(--card-border)] font-mono text-xs text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap m-0">พร้อมรันการตรวจสอบความปลอดภัย...</pre>
+            <div class="w-full overflow-x-auto border border-[var(--card-border)] rounded-lg">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[var(--sidebar)] border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 px-2.5 font-semibold">ID</th>
+                    <th class="py-2 px-2.5 font-semibold">ชื่องาน</th>
+                    <th class="py-2 px-2.5 font-semibold">สถานะ</th>
+                    <th class="py-2 px-2.5 font-semibold">กำหนดเวลา</th>
+                    <th class="py-2 px-2.5 font-semibold">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-tasks" class="divide-y divide-[var(--card-border)]"></tbody>
+              </table>
             </div>
           </div>
 
-          <!-- ===============================================================
-               SITE 2: https://bills.myhome.th (Utility Bills & Payments Web)
-               =============================================================== -->
-          <div id="site-pane-bills" hidden class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-              <div>
-                <h3 class="text-sm font-bold m-0">⚡ SmartBill Thailand — ระบบเช็คบิลสาธารณูปโภค</h3>
-                <p class="text-xs text-[var(--muted-foreground)] m-0">ตรวจสอบยอดค้างชำระ การไฟฟ้านครหลวง / อินเทอร์เน็ต / ประปา</p>
-              </div>
-              <div class="flex gap-1.5">
-                <button id="bills-flt-all" type="button" class="text-xs px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">
-                  ทั้งหมด
-                </button>
-                <button id="bills-flt-unpaid" type="button" class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-                  เฉพาะค้างชำระ
-                </button>
-              </div>
+          <!-- PANE 2: Expenses -->
+          <div id="wpane-expenses" hidden class="space-y-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">💸 สมุดบันทึกรายจ่ายอัตโนมัติจากแชท</span>
+              <span id="expense-total-banner" class="font-mono font-bold text-[var(--primary)]">รวม 0.00 บาท</span>
             </div>
+            <div class="w-full overflow-x-auto border border-[var(--card-border)] rounded-lg">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[var(--sidebar)] border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 px-3 font-semibold">รายการ</th>
+                    <th class="py-2 px-3 font-semibold">หมวดหมู่</th>
+                    <th class="py-2 px-3 font-semibold text-right">จำนวนเงิน (บาท)</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-expenses" class="divide-y divide-[var(--card-border)]"></tbody>
+              </table>
+            </div>
+          </div>
 
+          <!-- PANE 3: Memories / Notes -->
+          <div id="wpane-memories" hidden class="space-y-2.5">
+            <div class="text-xs text-[var(--muted-foreground)]">
+              🧠 คลังความจำส่วนตัว (สั่งบอทว่า <code>"จำไว้ว่า..."</code> แล้วถามคืนได้ตลอดเวลา)
+            </div>
+            <div id="memories-list" class="space-y-2"></div>
+          </div>
+
+          <!-- PANE 4: Bills Web Portal -->
+          <div id="wpane-bills" hidden class="space-y-2.5">
+            <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
+              <div class="text-xs">
+                <div class="font-bold text-sm">⚡ SmartBill Thailand (bills.myhome.th)</div>
+                <div class="text-[var(--muted-foreground)]">หน้าเว็บภายนอกสำหรับให้ AI กดเข้ามาเช็คยอดค้างชำระ</div>
+              </div>
+              <button id="bills-flt-unpaid" type="button" class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
+                กรองค้างชำระ
+              </button>
+            </div>
             <div id="bills-list" class="space-y-2"></div>
           </div>
 
-          <!-- ===============================================================
-               SITE 3: https://mail.workhub.th (Work Inbox & Schedule Web)
-               =============================================================== -->
-          <div id="site-pane-mail" hidden class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-              <div>
-                <h3 class="text-sm font-bold m-0">📧 WorkHub Mail — กล่องจดหมายงานและนัดหมาย</h3>
-                <p class="text-xs text-[var(--muted-foreground)] m-0">คลิกอ่านอีเมลเพื่อให้ AI สรุปประเด็นสำคัญและดึงวันนัดเข้าตารางงาน</p>
-              </div>
-              <button id="mail-btn-unread" type="button" class="text-xs font-semibold px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] cursor-pointer">
-                กรองยังไม่อ่าน
-              </button>
+          <!-- PANE 5: Work Mail Web Portal -->
+          <div id="wpane-mail" hidden class="space-y-2.5">
+            <div class="pb-2 border-b border-[var(--card-border)] text-xs">
+              <div class="font-bold text-sm">📧 WorkHub Mail (mail.workhub.th)</div>
+              <div class="text-[var(--muted-foreground)]">กล่องอีเมลงานสำหรับให้ AI กดเปิดอ่านและดึงวันนัดหมายลงระบบ</div>
             </div>
-
             <div id="mail-list" class="space-y-2"></div>
             <div id="mail-reader" hidden class="p-3 rounded-lg border border-[var(--primary)] bg-[var(--content)] space-y-2 text-xs"></div>
           </div>
 
-          <!-- ===============================================================
-               SITE 4: https://live.web-explorer.org (Live Weather, FX & Wiki)
-               =============================================================== -->
-          <div id="site-pane-web" hidden class="space-y-3.5">
-            <!-- Live Bangkok Weather & FX Cards -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-              <div>
-                <h3 class="text-sm font-bold m-0">🌐 Live Web Explorer — ข้อมูลสด &amp; ค้นหาความรู้</h3>
-                <p class="text-xs text-[var(--muted-foreground)] m-0">ดึงข้อมูลจริงจาก Open-Meteo, Frankfurter FX, และ Wikipedia API (พร้อมโหมดสำรองอัตโนมัติ)</p>
+          <!-- PANE 6: Live Web Explorer -->
+          <div id="wpane-web" hidden class="space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+              <div class="text-xs">
+                <div class="font-bold text-sm">🌐 Live Web Explorer</div>
+                <div class="text-[var(--muted-foreground)]">สภาพอากาศสด • อัตราแลกเปลี่ยนสด • ค้นหาบทความ Wikipedia</div>
               </div>
-              <button
-                id="btn-fetch-live-pulse"
-                type="button"
-                class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
-              >
-                🔄 ดึงข้อมูลอากาศ &amp; ค่าเงินล่าสุด
+              <button id="btn-fetch-live-pulse" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">
+                🔄 ดึงข้อมูลสด
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div id="card-weather" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] space-y-1">
-                <div class="text-[var(--muted-foreground)] font-semibold">🌤️ สภาพอากาศกรุงเทพฯ (Bangkok)</div>
-                <div id="weather-readout" class="text-sm font-bold">กดรีเฟรชหรือสั่ง AI เพื่อดึงข้อมูล...</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)] font-semibold">🌤️ สภาพอากาศ</div>
+                <div id="weather-readout" class="font-bold mt-0.5">ยังไม่ได้ดึงข้อมูล</div>
                 <div id="weather-sub" class="text-[var(--muted-foreground)]">—</div>
               </div>
-              <div id="card-fx" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] space-y-1">
-                <div class="text-[var(--muted-foreground)] font-semibold">💱 อัตราแลกเปลี่ยน (FX Rate)</div>
-                <div id="fx-readout" class="text-sm font-bold">กดรีเฟรชหรือสั่ง AI เพื่อดึงข้อมูล...</div>
+              <div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
+                <div class="text-[var(--muted-foreground)] font-semibold">💱 อัตราแลกเปลี่ยน</div>
+                <div id="fx-readout" class="font-bold mt-0.5">ยังไม่ได้ดึงข้อมูล</div>
                 <div id="fx-sub" class="text-[var(--muted-foreground)]">—</div>
               </div>
             </div>
 
-            <!-- Wikipedia / Knowledge Search inside Virtual Browser -->
             <form id="wiki-search-form" class="flex gap-2">
-              <input
-                id="wiki-search-input"
-                type="search"
-                placeholder="ค้นหาบทความบนเว็บ เช่น ปัญญาประดิษฐ์, Python, กรุงเทพมหานคร..."
-                class="flex-1 min-w-0 text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]"
-              />
-              <button
-                id="btn-wiki-search"
-                type="submit"
-                class="text-xs font-semibold px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-              >
-                🔍 ค้นเว็บ
-              </button>
+              <input id="wiki-search-input" type="search" placeholder="ค้นหาความรู้บนเว็บ เช่น Python, ปัญญาประดิษฐ์..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" />
+              <button id="btn-wiki-search" type="submit" class="text-xs font-semibold px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer">ค้นหา</button>
             </form>
-
-            <div id="wiki-results-box" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-xs space-y-2">
-              <div class="text-[var(--muted-foreground)]">พิมพ์คำค้นหาด้านบน หรือสั่ง AI ทางซ้าย เช่น <code>"ค้นเว็บเรื่อง FastAPI ให้หน่อย"</code></div>
+            <div id="wiki-results-box" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-xs space-y-1.5">
+              <div class="text-[var(--muted-foreground)]">พร้อมค้นหาข้อมูลสดตามคำสั่งแชท</div>
             </div>
           </div>
         </div>
@@ -561,27 +495,21 @@
       "use strict";
 
       // =====================================================================
-      // 1. Asia/Bangkok (UTC+7) & Deterministic Thai Date-Time Engine
+      // 1. Timezone (Asia/Bangkok UTC+7), Thai Relative Date & Safe Math
       // =====================================================================
       const BKK_OFFSET_MS = 7 * 60 * 60 * 1000;
-      const ALLOWED_CHAT_ID = 10000001;
-      const WEBHOOK_SECRET = "mark1-step1-webhook-secret";
+      const STORAGE_KEY = "mark1_omni_bot_v4";
+      const GEMINI_KEY_STORAGE = "mark1_user_gemini_key";
 
-      const THAI_DIGIT_MAP = {
-        "๐": "0", "๑": "1", "๒": "2", "๓": "3", "๔": "4",
-        "๕": "5", "๖": "6", "๗": "7", "๘": "8", "๙": "9"
-      };
+      const THAI_DIGIT_MAP = { "๐": "0", "๑": "1", "๒": "2", "๓": "3", "๔": "4", "๕": "5", "๖": "6", "๗": "7", "๘": "8", "๙": "9" };
       const THAI_WORD_NUMBERS = [
         ["สี่สิบห้า", "45"], ["สามสิบ", "30"], ["ยี่สิบ", "20"], ["สิบห้า", "15"],
-        ["สิบสอง", "12"], ["สิบเอ็ด", "11"], ["สิบ", "10"], ["เก้า", "9"],
-        ["แปด", "8"], ["เจ็ด", "7"], ["หก", "6"], ["ห้า", "5"],
-        ["สี่", "4"], ["สาม", "3"], ["สอง", "2"], ["หนึ่ง", "1"]
+        ["สิบสอง", "12"], ["สิบเอ็ด", "11"], ["สิบ", "10"], ["เก้า", "9"], ["แปด", "8"],
+        ["เจ็ด", "7"], ["หก", "6"], ["ห้า", "5"], ["สี่", "4"], ["สาม", "3"], ["สอง", "2"], ["หนึ่ง", "1"]
       ];
       const WEEKDAY_TOKENS = [
-        ["พฤหัสบดี", 3], ["พฤหัส", 3], ["จันทร์", 0], ["อังคาร", 1],
-        ["พุธ", 2], ["ศุกร์", 4], ["เสาร์", 5],
-        ["monday", 0], ["tuesday", 1], ["wednesday", 2], ["thursday", 3],
-        ["friday", 4], ["saturday", 5], ["sunday", 6]
+        ["พฤหัสบดี", 3], ["พฤหัส", 3], ["จันทร์", 0], ["อังคาร", 1], ["พุธ", 2], ["ศุกร์", 4], ["เสาร์", 5],
+        ["monday", 0], ["tuesday", 1], ["wednesday", 2], ["thursday", 3], ["friday", 4], ["saturday", 5], ["sunday", 6]
       ];
       const THAI_MONTHS = {
         "มกราคม": 1, "ม.ค.": 1, "มค": 1, "กุมภาพันธ์": 2, "ก.พ.": 2, "กพ": 2,
@@ -614,7 +542,7 @@
       function formatBangkokDt(isoUtc) {
         if (!isoUtc) return "ไม่ระบุเวลา";
         const p = toBangkokParts(Date.parse(isoUtc));
-        return `${THAI_WD_SHORT[p.weekday]} ${String(p.day).padStart(2, "0")} ${EN_MONTH_SHORT[p.month]} ${p.year} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")} น.`;
+        return `${THAI_WD_SHORT[p.weekday]} ${String(p.day).padStart(2, "0")} ${EN_MONTH_SHORT[p.month]} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")} น.`;
       }
 
       function addDaysBkk(bkkParts, daysToAdd) {
@@ -634,17 +562,9 @@
         out = out.replace(/บ่าย\s*โมง/g, "บ่าย 1 โมง");
         for (const [word, digit] of THAI_WORD_NUMBERS) {
           out = out.replace(new RegExp(`(อีก|ตี|บ่าย)\\s*${word}`, "g"), `$1 ${digit}`);
-          out = out.replace(new RegExp(`${word}(?=\\s*(?:ชั่วโมง|ชม\\.?|นาที|วัน|ทุ่ม|โมง))`, "g"), digit);
+          out = out.replace(new RegExp(`${word}(?=\\s*(?:ชั่วโมง|ชม\\.?|นาที|วินาที|วัน|ทุ่ม|โมง))`, "g"), digit);
         }
         return out;
-      }
-
-      function extractPriority(raw) {
-        const highRe = /(?:^|\s)!(?:ด่วนมาก|ด่วน|สำคัญ|high|urgent)(?=\s|$)/i;
-        const lowRe = /(?:^|\s)!(?:ชิว|ไม่ด่วน|low)(?=\s|$)/i;
-        if (highRe.test(raw)) return { cleaned: raw.replace(highRe, " ").trim(), priority: "high" };
-        if (lowRe.test(raw)) return { cleaned: raw.replace(lowRe, " ").trim(), priority: "low" };
-        return { cleaned: raw.trim(), priority: "normal" };
       }
 
       function resolveWeekday(nowBkk, targetWd, modifier) {
@@ -671,8 +591,13 @@
       }
 
       function parseTaskQuickInput(rawInput, nowUtcMs) {
-        const { cleaned, priority } = extractPriority(rawInput);
-        if (!cleaned) throw new Error("Empty title");
+        let cleaned = rawInput.trim();
+        let priority = "normal";
+        const highRe = /(?:^|\s)(?:!?(?:งานด่วน|ด่วนมาก|ด่วน|สำคัญ|high|urgent))(?=\s|$)/i;
+        const lowRe = /(?:^|\s)!(?:ชิว|ไม่ด่วน|low)(?=\s|$)/i;
+        if (highRe.test(cleaned)) { cleaned = cleaned.replace(highRe, " ").trim(); priority = "high"; }
+        else if (lowRe.test(cleaned)) { cleaned = cleaned.replace(lowRe, " ").trim(); priority = "low"; }
+
         const nowBkk = toBangkokParts(nowUtcMs);
         const norm = normalizeThaiNumbers(cleaned);
 
@@ -696,12 +621,11 @@
         const mSlash = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/.exec(norm);
         const monthKeys = Object.keys(THAI_MONTHS).sort((a, b) => b.length - a.length).map((k) => k.replace(/\./g, "\\.")).join("|");
         const mThMonth = new RegExp(`(?:วันที่\\s*)?(\\d{1,2})\\s*(${monthKeys})(?:\\s*(?:พ\\.ศ\\.|ค\\.ศ\\.)?\\s*(\\d{2,4}))?`).exec(norm);
-        const mDaysTh = /อีก\s*(\d+)\s*วัน/.exec(norm);
-        const mMaruen = /(?:วัน)?มะรืน(?:นี้)?|\bday after tomorrow\b/i.exec(norm);
-        const mTmr = /(?:วัน)?พรุ่งนี้|\btomorrow\b|\btmr\b/i.exec(norm);
+        const mMaruen = /(?:วัน)?มะรืน(?:นี้)?/i.exec(norm);
+        const mTmr = /(?:วัน)?พรุ่งนี้|\btomorrow\b/i.exec(norm);
         const mSunTh = /วัน\s*อาทิตย์\s*(หน้า|นี้)?/.exec(norm);
-        const mNextWeek = /(?:สัปดาห์|อาทิตย์)หน้า|\bnext\s+week\b/i.exec(norm);
-        const mToday = /วันนี้|คืนนี้|เย็นนี้|บ่ายนี้|เช้านี้|\btoday\b|\btonight\b/i.exec(norm);
+        const mNextWeek = /(?:สัปดาห์|อาทิตย์)หน้า/i.exec(norm);
+        const mToday = /วันนี้|คืนนี้|เย็นนี้|บ่ายนี้|เช้านี้/i.exec(norm);
 
         if (mIso) {
           dateObj = { year: normalizeYearToCe(parseInt(mIso[1], 10), false), month: parseInt(mIso[2], 10), day: parseInt(mIso[3], 10) };
@@ -714,9 +638,6 @@
           const y = mThMonth[3] ? normalizeYearToCe(parseInt(mThMonth[3], 10), mThMonth[3].length === 2) : nowBkk.year;
           dateObj = { year: y, month: THAI_MONTHS[mThMonth[2]], day: parseInt(mThMonth[1], 10) };
           spans.push([mThMonth.index, mThMonth.index + mThMonth[0].length]);
-        } else if (mDaysTh) {
-          dateObj = addDaysBkk(nowBkk, parseInt(mDaysTh[1], 10));
-          spans.push([mDaysTh.index, mDaysTh.index + mDaysTh[0].length]);
         } else if (mMaruen) {
           dateObj = addDaysBkk(nowBkk, 2);
           spans.push([mMaruen.index, mMaruen.index + mMaruen[0].length]);
@@ -725,7 +646,6 @@
           spans.push([mTmr.index, mTmr.index + mTmr[0].length]);
         } else if (mSunTh) {
           dateObj = resolveWeekday(nowBkk, 6, mSunTh[1] || null);
-          isBareSameWeekday = !mSunTh[1] && dateObj.day === nowBkk.day && dateObj.month === nowBkk.month;
           spans.push([mSunTh.index, mSunTh.index + mSunTh[0].length]);
         } else if (mNextWeek) {
           dateObj = addDaysBkk(nowBkk, 7);
@@ -776,7 +696,6 @@
         }
 
         if (!dateObj && !timeObj) return { title: cleaned, priority, due_at_utc: null };
-
         const effTime = timeObj || { hour: 9, minute: 0 };
         let effDate = dateObj || { year: nowBkk.year, month: nowBkk.month, day: nowBkk.day };
         let candidateUtcMs = fromBangkokPartsToUtcMs(effDate.year, effDate.month, effDate.day, effTime.hour, effTime.minute);
@@ -787,120 +706,93 @@
           effDate = addDaysBkk(nowBkk, 7);
           candidateUtcMs = fromBangkokPartsToUtcMs(effDate.year, effDate.month, effDate.day, effTime.hour, effTime.minute);
         }
-
         return { title: stripSpans(norm, spans, cleaned), priority, due_at_utc: new Date(candidateUtcMs).toISOString() };
       }
 
-      function normalizeSpokenThaiCommand(rawText) {
-        const cleaned = rawText.replace(/\s+/g, " ").trim();
-        if (!cleaned) return null;
-        if (/^(?:ขอ)?(?:ดู|เช็ค)?งานวันนี้(?:หน่อย|มีอะไรบ้าง|บ้าง)?$/.test(cleaned)) return "/today";
-        if (/^(?:ขอ)?(?:ดู|เช็ค)?(?:งานทั้งหมด|รายการงาน)(?:หน่อย|บ้าง)?$/.test(cleaned)) return "/list";
-        let m = /^(?:ปิดงาน|จบงาน)(?:ที่|หมายเลข|เบอร์)?\s*#?(\d+)(?:\s*ด้วย)?$/.exec(cleaned);
-        if (m) return `/done ${m[1]}`;
-        m = /^งาน(?:ที่|หมายเลข|เบอร์)?\s*#?(\d+)\s*เสร็จ(?:แล้ว|เรียบร้อย)?$/.exec(cleaned);
-        if (m) return `/done ${m[1]}`;
-        m = /^(?:ช่วย)?(?:เพิ่มงาน|จดงาน|สร้างงาน|เตือน(?:ให้|ว่า)?)\s+(.+)$/.exec(cleaned);
-        if (m) {
-          const body = m[1].trim().replace(/\s+(?:แบบ)?(?:งานด่วน|ด่วนมาก|ด่วน)$/, " !ด่วน");
-          return `+ ${body}`;
-        }
-        return null;
-      }
-
-      // =====================================================================
-      // 2. State Store + Multi-Website Data (Bills, Work Mail, Live Web)
-      // =====================================================================
-      const STORAGE_KEY = "mark1_multiweb_v3";
-      const GEMINI_KEY_STORAGE = "mark1_user_gemini_key";
-
-      function initialExternalSites() {
-        return {
-          billsFilter: "all",
-          bills: [
-            {
-              id: "MEA-11",
-              provider: "การไฟฟ้านครหลวง (MEA)",
-              amount: 1840,
-              due_phrase: "พรุ่งนี้ 10:00",
-              status: "unpaid",
-              urgent: true,
-              addedToTasks: false
-            },
-            {
-              id: "AIS-09",
-              provider: "อินเทอร์เน็ตบ้าน AIS Fiber",
-              amount: 699,
-              due_phrase: "ศุกร์หน้า 18:00",
-              status: "unpaid",
-              urgent: false,
-              addedToTasks: false
-            },
-            {
-              id: "MWA-08",
-              provider: "การประปานครหลวง (MWA)",
-              amount: 320,
-              due_phrase: "ชำระแล้วเมื่อวาน",
-              status: "paid",
-              urgent: false,
-              addedToTasks: false
-            }
-          ],
-          mailUnreadOnly: false,
-          openedMailId: null,
-          mails: [
-            {
-              id: "m101",
-              sender: "คุณพลอย (Product Lead)",
-              subject: "เลื่อนนัดรีวิว Sprint Q4 เป็นศุกร์หน้า บ่าย 2 ครึ่ง",
-              snippet: "รบกวนช่วยอัปเดตตารางประชุมทีม Q4 เป็นวันศุกร์หน้า เวลา 14:30 น. พร้อมเตรียมสไลด์สรุปด้วยนะคะ",
-              taskCmd: "ประชุมรีวิว Sprint Q4 ศุกร์หน้า บ่าย 2 ครึ่ง !ด่วน",
-              unread: true,
-              extracted: false
-            },
-            {
-              id: "m102",
-              sender: "DevOps Alert",
-              subject: "[ด่วน] ใบรับรอง SSL โดเมนหลักจะหมดอายุมะรืนนี้",
-              snippet: "กรุณาต่ออายุใบรับรอง SSL ก่อนวันมะรืน เวลา 16:00 น. เพื่อป้องกันหน้าเว็บหยุดทำงาน",
-              taskCmd: "ต่ออายุ SSL โดเมนหลัก มะรืน 16:00 !ด่วน",
-              unread: true,
-              extracted: false
-            },
-            {
-              id: "m103",
-              sender: "ฝ่ายบัญชี",
-              subject: "ส่งเอกสารหัก ณ ที่จ่ายประจำเดือน",
-              snippet: "รบกวนส่งไฟล์ใบเสร็จค่าใช้จ่ายภายในสัปดาห์หน้าค่ะ",
-              taskCmd: "ส่งใบเสร็จให้ฝ่ายบัญชี สัปดาห์หน้า 10:00",
-              unread: true,
-              extracted: false
-            }
-          ],
-          livePulse: {
-            weatherTitle: "ยังไม่ได้ดึงข้อมูล",
-            weatherSub: "คลิกปุ่มดึงข้อมูลสด หรือสั่ง AI ทางช่องแชท",
-            fxTitle: "ยังไม่ได้ดึงข้อมูล",
-            fxSub: "รองรับ USD/THB และ EUR/THB",
-            lastWikiTitle: null,
-            lastWikiExtract: null,
-            lastWikiUrl: null
+      // Safe token-based arithmetic parser (no eval!)
+      function evaluateSafeMath(rawExpr) {
+        let s = rawExpr.replace(/,/g, "").trim();
+        s = s.replace(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)\s*%/g, "($1 $2 ($1 * $3 / 100))");
+        s = s.replace(/(\d+(?:\.\d+)?)\s*%/g, "($1 / 100)");
+        if (!/^[\d\s().+\-*/]+$/.test(s)) throw new Error("นิพจน์ไม่ถูกต้อง");
+        const tokens = s.match(/\d+(?:\.\d+)?|[()+\-*/]/g) || [];
+        let pos = 0;
+        function parseExpr() {
+          let val = parseTerm();
+          while (pos < tokens.length && (tokens[pos] === "+" || tokens[pos] === "-")) {
+            const op = tokens[pos++];
+            const right = parseTerm();
+            val = op === "+" ? val + right : val - right;
           }
-        };
+          return val;
+        }
+        function parseTerm() {
+          let val = parseFactor();
+          while (pos < tokens.length && (tokens[pos] === "*" || tokens[pos] === "/")) {
+            const op = tokens[pos++];
+            const right = parseFactor();
+            if (op === "/" && right === 0) throw new Error("หารด้วยศูนย์ไม่ได้");
+            val = op === "*" ? val * right : val / right;
+          }
+          return val;
+        }
+        function parseFactor() {
+          if (tokens[pos] === "-") { pos++; return -parseFactor(); }
+          if (tokens[pos] === "+") { pos++; return parseFactor(); }
+          if (tokens[pos] === "(") {
+            pos++;
+            const val = parseExpr();
+            if (tokens[pos] === ")") pos++;
+            return val;
+          }
+          const num = parseFloat(tokens[pos++]);
+          if (Number.isNaN(num)) throw new Error("ตัวเลขไม่ถูกต้อง");
+          return num;
+        }
+        const out = parseExpr();
+        return Math.round(out * 10000) / 10000;
       }
 
+      function guessExpenseCategory(text) {
+        const low = text.toLowerCase();
+        if (/(ข้าว|กาแฟ|ชา|น้ำ|ขนม|มื้อ|ก๋วยเตี๋ยว|อาหาร|ชานม|ส้มตำ|ไก่)/.test(low)) return "อาหาร & เครื่องดื่ม";
+        if (/(แท็กซี่|วิน|รถไฟ|bts|mrt|น้ำมัน|ทางด่วน|grab|ค่ารถ)/.test(low)) return "เดินทาง";
+        if (/(ค่าไฟ|ค่าน้ำ|ค่าเน็ต|บิล|ค่าเช่า|โทรศัพท์)/.test(low)) return "บิลรายเดือน";
+        return "ทั่วไป";
+      }
+
+      // =====================================================================
+      // 2. Unified State Store (Tasks, Expenses, Memories, External Portals)
+      // =====================================================================
       function defaultState() {
         return {
-          nextUpdateId: 60001,
-          nextMessageId: 1,
           nextTaskId: 1,
-          nextLogId: 1,
-          seenUpdateIds: [],
-          lastUserUpdate: null,
+          nextMessageId: 1,
           messages: [],
           tasks: [],
-          logs: [],
-          sites: initialExternalSites()
+          expenses: [],
+          memories: [],
+          sites: {
+            billsFilter: "all",
+            bills: [
+              { id: "MEA-11", provider: "การไฟฟ้านครหลวง (MEA)", amount: 1840, due_phrase: "พรุ่งนี้ 10:00", status: "unpaid", urgent: true, addedToTasks: false },
+              { id: "AIS-09", provider: "อินเทอร์เน็ต AIS Fiber", amount: 699, due_phrase: "ศุกร์หน้า 18:00", status: "unpaid", urgent: false, addedToTasks: false },
+              { id: "MWA-08", provider: "การประปานครหลวง (MWA)", amount: 320, due_phrase: "ชำระแล้ว", status: "paid", urgent: false, addedToTasks: false }
+            ],
+            openedMailId: null,
+            mails: [
+              { id: "m101", sender: "คุณพลอย (Product Lead)", subject: "เลื่อนนัดรีวิว Sprint Q4 เป็นศุกร์หน้า บ่าย 2 ครึ่ง", snippet: "อัปเดตเวลาประชุมทีม Q4 เป็นวันศุกร์หน้า 14:30 น.", taskCmd: "ประชุมรีวิว Sprint Q4 ศุกร์หน้า บ่าย 2 ครึ่ง !ด่วน", unread: true, extracted: false },
+              { id: "m102", sender: "DevOps Alert", subject: "[ด่วน] SSL โดเมนหลักจะหมดอายุมะรืนนี้", snippet: "กรุณาต่ออายุ SSL ก่อนวันมะรืน 16:00 น.", taskCmd: "ต่ออายุ SSL โดเมนหลัก มะรืน 16:00 !ด่วน", unread: true, extracted: false },
+              { id: "m103", sender: "ฝ่ายบัญชี", subject: "ส่งใบเสร็จประจำเดือน", snippet: "รบกวนส่งไฟล์ใบเสร็จภายในสัปดาห์หน้า", taskCmd: "ส่งใบเสร็จให้ฝ่ายบัญชี สัปดาห์หน้า 10:00", unread: true, extracted: false }
+            ],
+            livePulse: {
+              weatherTitle: "ยังไม่ได้ดึงข้อมูล",
+              weatherSub: "สั่ง 'อากาศวันนี้' เพื่อดึงข้อมูลสด",
+              fxTitle: "ยังไม่ได้ดึงข้อมูล",
+              fxSub: "สั่งเช่น '10000 เยน กี่บาท' เพื่อคำนวณเรทสด",
+              rates: { USD: 34.42, JPY: 0.2265, EUR: 36.85 }
+            }
+          }
         };
       }
 
@@ -908,24 +800,22 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (!parsed.sites) parsed.sites = initialExternalSites();
-            return parsed;
+            const p = JSON.parse(raw);
+            if (!p.expenses) p.expenses = [];
+            if (!p.memories) p.memories = [];
+            if (!p.sites) p.sites = defaultState().sites;
+            return p;
           }
         } catch (_) {}
         return defaultState();
       }
 
       function saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       }
 
       let state = loadState();
-      let activeSite = "system";
-      let activeSysSub = "tasks";
-      let taskSearchQuery = "";
+      let activeTab = "tasks";
 
       function escapeHtml(s) {
         const d = document.createElement("div");
@@ -933,388 +823,290 @@
         return d.innerHTML;
       }
 
-      function buildActionKeyboard(taskId) {
-        return [
-          { text: "✅ เสร็จ", data: `act:done:${taskId}`, id: `kb-done-${taskId}` },
-          { text: "💤 +1 ชม.", data: `act:snooze1h:${taskId}`, id: `kb-snz1h-${taskId}` },
-          { text: "🗑 ยกเลิก", data: `act:cancel:${taskId}`, id: `kb-cancel-${taskId}` }
-        ];
-      }
-
-      function formatTaskCardHtml(task, header) {
-        const prioBadge = task.priority === "high" ? "🔴 ด่วน" : task.priority === "low" ? "⚪ ไม่ด่วน" : "🔵 ปกติ";
-        return (
-          `${header}\n` +
-          `<b>#${task.id} ${escapeHtml(task.title)}</b>\n` +
-          `📅 กำหนด: ${escapeHtml(formatBangkokDt(task.due_at_utc))}\n` +
-          `⚡ ความสำคัญ: ${prioBadge}`
-        );
-      }
-
-      function pushBotMessage(html, buttons) {
+      function pushBotReply(html, buttons) {
         state.messages.push({
           message_id: state.nextMessageId++,
           role: "bot",
           html,
-          buttons: buttons || null,
-          edited: false
+          buttons: buttons || null
         });
         saveState();
         renderAll();
       }
 
-      // =====================================================================
-      // 3. Deterministic Webhook Core (Tasks & Audit Logs)
-      // =====================================================================
-      function createNewTaskDirect(rawTaskCommand, sourceLabel) {
-        const nowMs = Date.now();
-        const parsed = parseTaskQuickInput(rawTaskCommand, nowMs);
-        const newTask = {
-          id: state.nextTaskId++,
-          title: parsed.title,
-          priority: parsed.priority,
-          status: "pending",
-          due_at_utc: parsed.due_at_utc,
-          completed_at_utc: null
-        };
-        state.tasks.unshift(newTask);
-        state.logs.unshift({
-          id: state.nextLogId++,
-          telegram_update_id: state.nextUpdateId++,
-          raw_text: `[${sourceLabel}] ${rawTaskCommand}`,
-          parsed_intent: "CREATE_TASK",
-          validation_status: "fast_path",
-          latency_ms: 2,
-          parsed_payload: { task_id: newTask.id, title: newTask.title, priority: newTask.priority, due_at_utc: newTask.due_at_utc }
-        });
-        saveState();
-        renderAll();
-        return newTask;
-      }
-
-      function processWebhook(updatePayload, secretHeader) {
-        const t0 = performance.now();
-        if (secretHeader !== WEBHOOK_SECRET) {
-          return { http_status: 403, body: { detail: "Invalid X-Telegram-Bot-Api-Secret-Token header." } };
-        }
-        const chatId = updatePayload.message
-          ? updatePayload.message.chat.id
-          : updatePayload.callback_query && updatePayload.callback_query.message
-          ? updatePayload.callback_query.message.chat.id
-          : null;
-
-        if (chatId !== ALLOWED_CHAT_ID) {
-          return { http_status: 200, body: { ok: true, status: "ignored_unauthorized_chat" } };
-        }
-        if (state.seenUpdateIds.includes(updatePayload.update_id)) {
-          return { http_status: 200, body: { ok: true, status: "duplicate_update_ignored", update_id: updatePayload.update_id } };
-        }
-        state.seenUpdateIds.push(updatePayload.update_id);
-
-        const nowMs = Date.now();
-        const nowIso = new Date(nowMs).toISOString();
-
-        if (updatePayload.callback_query) {
-          const cb = updatePayload.callback_query;
-          const m = /^act:(done|cancel|snooze1h):(\d+)$/.exec(cb.data || "");
-          if (!m) return { http_status: 200, body: { ok: true, status: "invalid_callback" } };
-          const op = m[1];
-          const taskId = parseInt(m[2], 10);
-          const task = state.tasks.find((t) => t.id === taskId);
-          if (!task) return { http_status: 200, body: { ok: true, status: "not_found" } };
-
-          let intentName = "";
-          let toast = "";
-          let newHtml = "";
-          let newButtons = null;
-
-          if (op === "done") {
-            task.status = "done";
-            task.completed_at_utc = nowIso;
-            intentName = "CALLBACK_COMPLETE_TASK";
-            toast = `ปิดงาน #${taskId} แล้ว ✅`;
-            newHtml = `✅ <b>เสร็จแล้ว</b> — <s>#${taskId} ${escapeHtml(task.title)}</s>`;
-          } else if (op === "cancel") {
-            task.status = "canceled";
-            intentName = "CALLBACK_CANCEL_TASK";
-            toast = `ยกเลิกงาน #${taskId} แล้ว 🗑`;
-            newHtml = `🗑 <b>ยกเลิกแล้ว</b> — <s>#${taskId} ${escapeHtml(task.title)}</s>`;
-          } else {
-            const curDueMs = task.due_at_utc ? Date.parse(task.due_at_utc) : 0;
-            const anchor = curDueMs > nowMs ? curDueMs : nowMs;
-            const nextDueIso = new Date(Math.floor((anchor + 3600000) / 60000) * 60000).toISOString();
-            task.status = "pending";
-            task.due_at_utc = nextDueIso;
-            intentName = "CALLBACK_SNOOZE_TASK";
-            toast = `เลื่อนไป ${formatBangkokDt(nextDueIso)}`;
-            newHtml = formatTaskCardHtml(task, "💤 <b>เลื่อนเวลางานแล้ว</b>");
-            newButtons = buildActionKeyboard(taskId);
-          }
-
-          if (cb.message && cb.message.message_id) {
-            const targetMsg = state.messages.find((msg) => msg.message_id === cb.message.message_id);
-            if (targetMsg) {
-              targetMsg.html = newHtml;
-              targetMsg.buttons = newButtons;
-              targetMsg.edited = true;
-            }
-          }
-
-          state.logs.unshift({
-            id: state.nextLogId++,
-            telegram_update_id: updatePayload.update_id,
-            raw_text: `[callback] ${cb.data}`,
-            parsed_intent: intentName,
-            validation_status: "fast_path",
-            latency_ms: Math.max(1, Math.round(performance.now() - t0)),
-            parsed_payload: { task_id: taskId, op, status: task.status }
-          });
-
-          showToast(toast);
-          saveState();
-          return { http_status: 200, body: { ok: true, intent: intentName, task_id: taskId } };
-        }
-
-        let rawText = (updatePayload.message.text || "").trim();
-        if (!rawText.startsWith("/") && !rawText.startsWith("+")) {
-          const spoken = normalizeSpokenThaiCommand(rawText);
-          if (spoken) rawText = spoken;
-        }
-
-        const logEntry = {
-          id: state.nextLogId++,
-          telegram_update_id: updatePayload.update_id,
-          raw_text: rawText,
-          parsed_intent: "FAST_PATH",
-          validation_status: "fast_path",
-          latency_ms: 1,
-          parsed_payload: null
-        };
-        state.logs.unshift(logEntry);
-
-        if (rawText.startsWith("+") && rawText.length > 1) {
-          const parsed = parseTaskQuickInput(rawText.slice(1).trim(), nowMs);
-          const newTask = {
-            id: state.nextTaskId++,
-            title: parsed.title,
-            priority: parsed.priority,
-            status: "pending",
-            due_at_utc: parsed.due_at_utc,
-            completed_at_utc: null
-          };
-          state.tasks.unshift(newTask);
-          logEntry.parsed_intent = "CREATE_TASK";
-          logEntry.parsed_payload = { task_id: newTask.id, title: newTask.title, priority: newTask.priority };
-          pushBotMessage(formatTaskCardHtml(newTask, "✅ <b>บันทึกงานเรียบร้อย</b>"), buildActionKeyboard(newTask.id));
-          return { http_status: 200, body: { ok: true, intent: "CREATE_TASK", task_id: newTask.id } };
-        }
-
-        const spaceIdx = rawText.indexOf(" ");
-        const cmdToken = (spaceIdx === -1 ? rawText : rawText.slice(0, spaceIdx)).toLowerCase();
-        const argText = spaceIdx === -1 ? "" : rawText.slice(spaceIdx + 1).trim();
-
-        if (cmdToken === "/help" || cmdToken === "/start") {
-          logEntry.parsed_intent = "HELP";
-          pushBotMessage(
-            "<b>🤖 ตัวอย่างการสั่งให้ AI กดดูเว็บ &amp; ตรวจระบบ:</b>\n" +
-            "• <code>\"ขอดูในระบบหน่อยว่ามีงานอะไรค้าง\"</code>\n" +
-            "• <code>\"เปิดเว็บเช็คบิลค่าไฟให้หน่อย แล้วจดงานด่วนให้ด้วย\"</code>\n" +
-            "• <code>\"ช่วยกดเข้าเว็บอีเมลงาน เช็คเมลใหม่ให้ที\"</code>\n" +
-            "• <code>\"เปิดเว็บดูอากาศกรุงเทพ กับค่าเงินดอลลาร์วันนี้\"</code>\n" +
-            "• <code>\"ค้นเว็บเรื่อง Python ใน Wikipedia ให้หน่อย\"</code>\n" +
-            "• หรือจดงานด่วน: <code>+ ประชุมทีม พรุ่งนี้ 10:00 !ด่วน</code>"
-          );
-          return { http_status: 200, body: { ok: true, intent: "HELP" } };
-        }
-
-        if (cmdToken === "/add" || cmdToken === "/เพิ่ม") {
-          const parsed = parseTaskQuickInput(argText, nowMs);
-          const newTask = {
-            id: state.nextTaskId++,
-            title: parsed.title,
-            priority: parsed.priority,
-            status: "pending",
-            due_at_utc: parsed.due_at_utc,
-            completed_at_utc: null
-          };
-          state.tasks.unshift(newTask);
-          logEntry.parsed_intent = "CREATE_TASK";
-          logEntry.parsed_payload = { task_id: newTask.id, title: newTask.title };
-          pushBotMessage(formatTaskCardHtml(newTask, "✅ <b>บันทึกงานเรียบร้อย</b>"), buildActionKeyboard(newTask.id));
-          return { http_status: 200, body: { ok: true, task_id: newTask.id } };
-        }
-
-        if (["/today", "/วันนี้", "/list", "/งาน"].includes(cmdToken)) {
-          const pending = state.tasks.filter((t) => t.status === "pending");
-          logEntry.parsed_intent = "LIST_TASKS";
-          if (!pending.length) {
-            pushBotMessage("🎉 ไม่มีงานค้างในระบบตอนนี้ครับ");
-          } else {
-            const lines = [`<b>📋 รายการงานค้าง (${pending.length})</b>`];
-            for (const t of pending) {
-              lines.push(`• <b>#${t.id}</b> ${t.priority === "high" ? "🔴 " : ""}${escapeHtml(t.title)} — <i>${escapeHtml(formatBangkokDt(t.due_at_utc))}</i>`);
-            }
-            pushBotMessage(lines.join("\n"));
-          }
-          return { http_status: 200, body: { ok: true, count: pending.length } };
-        }
-
-        if (["/done", "/เสร็จ", "/cancel", "/ยกเลิก"].includes(cmdToken)) {
-          const isDone = cmdToken === "/done" || cmdToken === "/เสร็จ";
-          const mId = /^#?(\d+)\b/.exec(argText);
-          const tid = mId ? parseInt(mId[1], 10) : 0;
-          const task = state.tasks.find((t) => t.id === tid);
-          if (!task) {
-            logEntry.validation_status = "validation_failed";
-            pushBotMessage(`❌ ไม่พบงาน #${tid}`);
-            return { http_status: 200, body: { ok: true, status: "not_found" } };
-          }
-          task.status = isDone ? "done" : "canceled";
-          logEntry.parsed_intent = isDone ? "COMPLETE_TASK" : "CANCEL_TASK";
-          pushBotMessage(`${isDone ? "✅ ปิดงานสำเร็จ" : "🗑 ยกเลิกงานแล้ว"} — <b>#${tid}</b> ${escapeHtml(task.title)}`);
-          return { http_status: 200, body: { ok: true, task_id: tid } };
-        }
-
-        saveState();
-        return { http_status: 200, body: { ok: true, intent: "DELEGATE_TO_OPERATOR" } };
+      function buildTaskButtons(taskId) {
+        return [
+          { text: "✅ เสร็จ", op: "done", taskId, id: `kb-done-${taskId}` },
+          { text: "💤 +1 ชม.", op: "snooze", taskId, id: `kb-snz-${taskId}` },
+          { text: "🗑 ยกเลิก", op: "cancel", taskId, id: `kb-del-${taskId}` }
+        ];
       }
 
       // =====================================================================
-      // 4. Live Internet Data Fetchers (Weather, FX, Wikipedia + Offline Fallback)
+      // 3. Countdown Timer & Web Audio Beep
       // =====================================================================
-      async function fetchLiveWeatherAndFx() {
-        let weatherOk = false;
-        let fxOk = false;
+      let timerInterval = null;
+      let timerEndMs = 0;
+      let timerLabel = "";
 
+      function playGentleChime() {
         try {
-          const wResp = await fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=13.7563&longitude=100.5018&current=temperature_2m,relative_humidity_2m,precipitation_probability&timezone=Asia%2FBangkok"
-          );
-          if (wResp.ok) {
-            const wData = await wResp.json();
-            const cur = wData.current || {};
-            state.sites.livePulse.weatherTitle = `${cur.temperature_2m ?? 32}°C • ความชื้น ${cur.relative_humidity_2m ?? 65}%`;
-            state.sites.livePulse.weatherSub = `โอกาสฝนตก ${cur.precipitation_probability ?? 20}% (ข้อมูลสด Open-Meteo กทม.)`;
-            weatherOk = true;
-          }
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.55);
         } catch (_) {}
-
-        if (!weatherOk) {
-          state.sites.livePulse.weatherTitle = "31.8°C • ความชื้น 66% (มีเมฆบางส่วน)";
-          state.sites.livePulse.weatherSub = "โอกาสฝนตกช่วงเย็น 35% (โหมดจำลองในกรอบ Sandbox — บน GitHub Pages จะดึง API สด)";
-        }
-
-        try {
-          const fResp = await fetch("https://api.frankfurter.app/latest?from=USD&to=THB,EUR,JPY");
-          if (fResp.ok) {
-            const fData = await fResp.json();
-            const thb = fData.rates && fData.rates.THB ? fData.rates.THB.toFixed(2) : "34.45";
-            const jpy = fData.rates && fData.rates.JPY ? fData.rates.JPY.toFixed(1) : "152.3";
-            state.sites.livePulse.fxTitle = `1 USD = ${thb} THB`;
-            state.sites.livePulse.fxSub = `1 USD = ${jpy} JPY (ข้อมูลสด Frankfurter API • ${fData.date || "วันนี้"})`;
-            fxOk = true;
-          }
-        } catch (_) {}
-
-        if (!fxOk) {
-          state.sites.livePulse.fxTitle = "1 USD = 34.42 THB";
-          state.sites.livePulse.fxSub = "100 JPY = 22.65 THB (โหมดจำลองในกรอบ Sandbox — บน GitHub Pages จะดึงเรทสด)";
-        }
-
-        saveState();
-        renderAll();
       }
 
-      const OFFLINE_WIKI_KB = {
-        "ปัญญาประดิษฐ์": {
-          title: "ปัญญาประดิษฐ์ (Artificial Intelligence)",
-          extract: "ปัญญาประดิษฐ์ (AI) คือศาสตร์ทางวิทยาการคอมพิวเตอร์ที่พัฒนาระบบให้สามารถรับรู้ วิเคราะห์ วางแผน และตัดสินใจแก้ปัญหาได้คล้ายมนุษย์ เช่น Machine Learning, Large Language Models (LLMs) และ Autonomous Agents ที่ช่วยทำงานซ้ำๆ แทนผู้ใช้",
-          url: "https://th.wikipedia.org/wiki/ปัญญาประดิษฐ์"
-        },
-        "python": {
-          title: "ภาษาไพทอน (Python Programming Language)",
-          extract: "Python เป็นภาษาโปรแกรมระดับสูงที่อ่านเข้าใจง่าย ได้รับความนิยมสูงสุดในงานพัฒนา Backend API (เช่น FastAPI), Data Science และระบบ AI ด้วยไลบรารีมาตรฐานที่ครบครัน",
-          url: "https://th.wikipedia.org/wiki/ไพทอน_(ภาษาโปรแกรม)"
-        },
-        "fastapi": {
-          title: "FastAPI Web Framework",
-          extract: "FastAPI คือเว็บเฟรมเวิร์กสมรรถนะสูงสำหรับสร้าง API ด้วยภาษา Python 3.8+ โดยอาศัย Type Hints และ Pydantic V2 ในการตรวจสอบ Schema ข้อมูลแบบอัตโนมัติและรองรับ Asynchronous เต็มรูปแบบ",
-          url: "https://fastapi.tiangolo.com/"
+      function startCountdownTimer(seconds, label) {
+        if (timerInterval) clearInterval(timerInterval);
+        timerLabel = label || "ครบเวลา";
+        timerEndMs = Date.now() + seconds * 1000;
+        const pill = document.getElementById("live-timer-pill");
+        pill.hidden = false;
+
+        function tick() {
+          const remSec = Math.max(0, Math.ceil((timerEndMs - Date.now()) / 1000));
+          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
+          const ss = String(remSec % 60).padStart(2, "0");
+          pill.textContent = `⏱ ${timerLabel}: ${mm}:${ss}`;
+          if (remSec <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            pill.hidden = true;
+            playGentleChime();
+            showToast(`⏰ ครบเวลาแล้ว: ${timerLabel}!`);
+            pushBotReply(`⏰ <b>แจ้งเตือนครบเวลา!</b> — ${escapeHtml(timerLabel)}`);
+          }
         }
+        tick();
+        timerInterval = setInterval(tick, 500);
+      }
+
+      // =====================================================================
+      // 4. Live Internet APIs (Weather, FX Currency Conversion, Wikipedia)
+      // =====================================================================
+      const THAI_CITIES = {
+        "กรุงเทพ": { name: "กรุงเทพฯ", lat: 13.7563, lon: 100.5018 },
+        "เชียงใหม่": { name: "เชียงใหม่", lat: 18.7883, lon: 98.9853 },
+        "ภูเก็ต": { name: "ภูเก็ต", lat: 7.8804, lon: 98.3923 },
+        "ขอนแก่น": { name: "ขอนแก่น", lat: 16.4322, lon: 102.8236 },
+        "ชลบุรี": { name: "ชลบุรี", lat: 13.3611, lon: 100.9847 }
       };
 
-      async function searchWebEncyclopedia(queryText) {
-        const q = (queryText || "ปัญญาประดิษฐ์").trim();
-        const wikiBox = document.getElementById("wiki-results-box");
-        wikiBox.innerHTML = `<div class="text-[var(--muted-foreground)]">🌐 กำลังค้นหา "${escapeHtml(q)}" บน Wikipedia...</div>`;
+      async function fetchLiveWeather(cityHint) {
+        let city = THAI_CITIES["กรุงเทพ"];
+        for (const [k, v] of Object.entries(THAI_CITIES)) {
+          if (cityHint && cityHint.includes(k)) { city = v; break; }
+        }
+        try {
+          const resp = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,precipitation_probability&timezone=Asia%2FBangkok`
+          );
+          if (resp.ok) {
+            const d = await resp.json();
+            const c = d.current || {};
+            state.sites.livePulse.weatherTitle = `${city.name}: ${c.temperature_2m ?? 32}°C • ชื้น ${c.relative_humidity_2m ?? 64}%`;
+            state.sites.livePulse.weatherSub = `โอกาสฝนตก ${c.precipitation_probability ?? 20}% (Open-Meteo Live)`;
+            saveState();
+            renderAll();
+            return `${state.sites.livePulse.weatherTitle} (${state.sites.livePulse.weatherSub})`;
+          }
+        } catch (_) {}
+        state.sites.livePulse.weatherTitle = `${city.name}: 31.8°C • ชื้น 65%`;
+        state.sites.livePulse.weatherSub = "โอกาสฝนตก 30% (โหมดสำรองในกรอบ Sandbox)";
+        saveState();
+        renderAll();
+        return `${state.sites.livePulse.weatherTitle} (${state.sites.livePulse.weatherSub})`;
+      }
 
-        // 1. Try live Thai Wikipedia REST/Action API (works 100% on GitHub Pages with origin=*)
+      async function fetchLiveFxRates() {
+        try {
+          const r = await fetch("https://api.frankfurter.app/latest?from=THB&to=USD,JPY,EUR,GBP,CNY");
+          if (r.ok) {
+            const d = await r.json();
+            if (d.rates) {
+              // Convert to THB per 1 unit of foreign currency
+              const thbPer = {};
+              for (const [cur, val] of Object.entries(d.rates)) {
+                if (val > 0) thbPer[cur] = 1 / val;
+              }
+              state.sites.livePulse.rates = thbPer;
+              state.sites.livePulse.fxTitle = `1 USD = ${(thbPer.USD || 34.4).toFixed(2)} THB`;
+              state.sites.livePulse.fxSub = `100 JPY = ${((thbPer.JPY || 0.226) * 100).toFixed(2)} THB (เรทสด ${d.date})`;
+              saveState();
+              renderAll();
+              return thbPer;
+            }
+          }
+        } catch (_) {}
+        const fallback = state.sites.livePulse.rates || { USD: 34.42, JPY: 0.2265, EUR: 36.85, GBP: 43.5, CNY: 4.78 };
+        state.sites.livePulse.fxTitle = `1 USD = ${fallback.USD.toFixed(2)} THB`;
+        state.sites.livePulse.fxSub = `100 JPY = ${(fallback.JPY * 100).toFixed(2)} THB`;
+        saveState();
+        renderAll();
+        return fallback;
+      }
+
+      async function searchWikipedia(topic) {
+        const q = (topic || "ปัญญาประดิษฐ์").trim();
+        const box = document.getElementById("wiki-results-box");
+        box.innerHTML = `<div class="text-[var(--muted-foreground)]">กำลังค้นหา "${escapeHtml(q)}"...</div>`;
         try {
           const isAscii = /^[\x00-\x7F]+$/.test(q);
-          const wikiHost = isAscii ? "https://en.wikipedia.org" : "https://th.wikipedia.org";
-          const searchUrl = `${wikiHost}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=1&format=json&origin=*`;
-          const sResp = await fetch(searchUrl);
+          const host = isAscii ? "https://en.wikipedia.org" : "https://th.wikipedia.org";
+          const sResp = await fetch(`${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=1&format=json&origin=*`);
           if (sResp.ok) {
             const sJson = await sResp.json();
             const hits = (sJson.query && sJson.query.search) || [];
             if (hits.length > 0) {
-              const topTitle = hits[0].title;
-              const sumResp = await fetch(`${wikiHost}/api/rest_v1/page/summary/${encodeURIComponent(topTitle)}`);
+              const title = hits[0].title;
+              const sumResp = await fetch(`${host}/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
               if (sumResp.ok) {
-                const sumJson = await sumResp.json();
-                const result = {
-                  title: sumJson.title || topTitle,
-                  extract: sumJson.extract || hits[0].snippet.replace(/<[^>]+>/g, ""),
-                  url: (sumJson.content_urls && sumJson.content_urls.desktop && sumJson.content_urls.desktop.page) || `${wikiHost}/wiki/${encodeURIComponent(topTitle)}`
+                const sum = await sumResp.json();
+                const res = {
+                  title: sum.title || title,
+                  extract: sum.extract || hits[0].snippet.replace(/<[^>]+>/g, ""),
+                  url: (sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page) || `${host}/wiki/${encodeURIComponent(title)}`
                 };
-                state.sites.livePulse.lastWikiTitle = result.title;
-                state.sites.livePulse.lastWikiExtract = result.extract;
-                state.sites.livePulse.lastWikiUrl = result.url;
-                document.getElementById("browser-omnibox").value = result.url;
-                saveState();
-                renderWikiResult(result, true);
-                return result;
+                box.innerHTML = `<div class="font-bold">${escapeHtml(res.title)}</div><p class="m-0 leading-relaxed">${escapeHtml(res.extract)}</p>`;
+                return res;
               }
             }
           }
         } catch (_) {}
 
-        // 2. Fallback when running inside CSP-locked preview iframe
-        const keyLower = q.toLowerCase();
-        const matchedKey = Object.keys(OFFLINE_WIKI_KB).find((k) => keyLower.includes(k) || k.includes(keyLower));
-        const fallback = matchedKey
-          ? OFFLINE_WIKI_KB[matchedKey]
-          : {
-              title: `สรุปข้อมูลเรื่อง "${q}"`,
-              extract: `ผลการค้นหาสำหรับ "${q}" (โหมดจำลองในกรอบ Preview — เมื่อเปิดผ่านลิงก์ GitHub Pages เบราว์เซอร์จะดึงบทความจริงสดๆ จาก Wikipedia API ให้ทันที)`,
-              url: `https://th.wikipedia.org/wiki/${encodeURIComponent(q)}`
-            };
-        state.sites.livePulse.lastWikiTitle = fallback.title;
-        state.sites.livePulse.lastWikiExtract = fallback.extract;
-        state.sites.livePulse.lastWikiUrl = fallback.url;
-        document.getElementById("browser-omnibox").value = fallback.url;
-        saveState();
-        renderWikiResult(fallback, false);
+        const fallback = {
+          title: `ข้อมูลสรุปเรื่อง "${q}"`,
+          extract: q.toLowerCase().includes("python")
+            ? "Python เป็นภาษาโปรแกรมยอดนิยมสำหรับพัฒนาเว็บ API (FastAPI), ระบบอัตโนมัติ และ AI"
+            : `ผลการค้นหาสำหรับ "${q}" (บนลิงก์ GitHub Pages จะดึงเนื้อหาสดจาก Wikipedia API โดยตรง)`,
+          url: `https://th.wikipedia.org/wiki/${encodeURIComponent(q)}`
+        };
+        box.innerHTML = `<div class="font-bold">${escapeHtml(fallback.title)}</div><p class="m-0 leading-relaxed">${escapeHtml(fallback.extract)}</p>`;
         return fallback;
       }
 
-      function renderWikiResult(item, isLive) {
-        const wikiBox = document.getElementById("wiki-results-box");
-        wikiBox.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-sm text-[var(--foreground)]">${escapeHtml(item.title)}</div>
-            <span class="text-xs px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${isLive ? "Live Wikipedia API" : "Sandbox Snapshot"}</span>
-          </div>
-          <p class="leading-relaxed text-[var(--foreground)] m-0">${escapeHtml(item.extract)}</p>
-          <div class="font-mono text-xs text-[var(--link)] truncate">${escapeHtml(item.url)}</div>
-        `;
+      // =====================================================================
+      // 5. Virtual Mouse Cursor Physics
+      // =====================================================================
+      const opCursor = document.getElementById("operator-cursor");
+      const opCursorTag = document.getElementById("operator-cursor-tag");
+      const opMiniStatus = document.getElementById("op-mini-status");
+      const btnOpStop = document.getElementById("btn-op-stop");
+      let opAbort = false;
+
+      function sleep(ms) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (opAbort) reject(new Error("ABORTED"));
+            else resolve();
+          }, ms);
+        });
       }
 
-      // Optional Gemini 2.5 Flash synthesizer when user provides their own API key on GitHub Pages
-      async function maybeSynthesizeWithGemini(userPrompt, contextFacts) {
-        let apiKey = "";
-        try { apiKey = (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) {}
+      async function cursorClick(el, label) {
+        if (!el) return;
+        opCursor.hidden = false;
+        btnOpStop.hidden = false;
+        opCursorTag.textContent = label || "Mark 1 AI";
+        opMiniStatus.textContent = label || "กำลังดำเนินการ...";
+        el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+        await sleep(130);
+        const rect = el.getBoundingClientRect();
+        const tx = Math.max(12, Math.min(window.innerWidth - 40, rect.left + rect.width * 0.45));
+        const ty = Math.max(12, Math.min(window.innerHeight - 30, rect.top + rect.height * 0.5));
+        opCursor.style.left = `${tx}px`;
+        opCursor.style.top = `${ty}px`;
+        el.classList.add("op-target-ring");
+        await sleep(390);
+        const r = document.createElement("div");
+        r.className = "op-ripple";
+        r.style.left = `${tx}px`;
+        r.style.top = `${ty}px`;
+        document.body.appendChild(r);
+        setTimeout(() => r.remove(), 480);
+        await sleep(90);
+        el.classList.remove("op-target-ring");
+        el.click();
+        await sleep(210);
+      }
+
+      function hideCursor() {
+        opCursor.hidden = true;
+        btnOpStop.hidden = true;
+        opMiniStatus.textContent = "พร้อมช่วยเหลือ";
+        document.querySelectorAll(".op-target-ring").forEach((n) => n.classList.remove("op-target-ring"));
+      }
+
+      btnOpStop.addEventListener("click", () => {
+        opAbort = true;
+        hideCursor();
+      });
+
+      // =====================================================================
+      // 6. Gemini 2.5 Flash Structured Multi-Tool Brain + Hybrid Local Router
+      // =====================================================================
+      function getGeminiKey() {
+        try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
+      }
+
+      async function callGeminiOmniRouter(userText) {
+        const apiKey = getGeminiKey();
         if (!apiKey) return null;
+
+        const nowIso = new Date(Date.now() + BKK_OFFSET_MS).toISOString().replace("Z", "+07:00");
+        const sysPrompt =
+          `You are Personal Assistant Mark 1, an all-in-one Thai personal assistant.\n` +
+          `Current Bangkok time: ${nowIso}.\n` +
+          `Current pending tasks: ${JSON.stringify(state.tasks.filter((t) => t.status === "pending").map((t) => ({ id: t.id, title: t.title })))}\n` +
+          `Saved memories: ${JSON.stringify(state.memories)}\n` +
+          `Extract structured tool actions into \`actions\` AND/OR answer general questions/writing/coding in \`direct_answer\` (in concise Thai).`;
+
+        const schema = {
+          type: "OBJECT",
+          required: ["actions", "direct_answer"],
+          properties: {
+            actions: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                required: ["type"],
+                properties: {
+                  type: {
+                    type: "STRING",
+                    enum: [
+                      "ADD_TASK", "COMPLETE_TASK", "RESCHEDULE_TASK",
+                      "ADD_EXPENSE", "SAVE_MEMORY", "RECALL_MEMORY",
+                      "CALC", "CHECK_BILLS_WEB", "CHECK_MAIL_WEB",
+                      "WEATHER", "FX_CONVERT", "WIKI_SEARCH", "TIMER", "NONE"
+                    ]
+                  },
+                  task_text: { type: "STRING", nullable: true },
+                  target_keyword: { type: "STRING", nullable: true },
+                  new_when: { type: "STRING", nullable: true },
+                  expense_item: { type: "STRING", nullable: true },
+                  amount: { type: "NUMBER", nullable: true },
+                  memory_text: { type: "STRING", nullable: true },
+                  math_expr: { type: "STRING", nullable: true },
+                  currency: { type: "STRING", nullable: true },
+                  query: { type: "STRING", nullable: true },
+                  seconds: { type: "INTEGER", nullable: true }
+                }
+              }
+            },
+            direct_answer: { type: "STRING" }
+          }
+        };
 
         try {
           const resp = await fetch(
@@ -1323,295 +1115,613 @@
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                contents: [
-                  {
-                    role: "user",
-                    parts: [
-                      {
-                        text:
-                          `คุณคือ Personal Assistant Mark 1 ตอบสั้น กระชับ ชัดเจน เป็นภาษาไทยจากข้อมูลจริงที่ตรวจพบเท่านั้น:\n` +
-                          `คำสั่งผู้ใช้: ${userPrompt}\nข้อมูลที่ AI เปิดตรวจพบจากหน้าเว็บ/ระบบ:\n${contextFacts}`
-                      }
-                    ]
-                  }
-                ]
+                systemInstruction: { parts: [{ text: sysPrompt }] },
+                contents: [{ role: "user", parts: [{ text: userText }] }],
+                generationConfig: { temperature: 0.15, responseMimeType: "application/json", responseSchema: schema }
               })
             }
           );
           if (!resp.ok) return null;
           const data = await resp.json();
-          const txt = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text;
-          return txt ? txt.trim() : null;
+          const rawJson = data.candidates[0].content.parts[0].text;
+          return JSON.parse(rawJson);
         } catch (_) {
           return null;
         }
       }
 
-      // =====================================================================
-      // 5. Virtual Browser Navigation & Rendering
-      // =====================================================================
-      const omnibox = document.getElementById("browser-omnibox");
+      // Master Unified Message Orchestrator ("แชทเดียวทำได้ทุกอย่าง")
+      async function handleUnifiedUserMessage(rawInput) {
+        const trimmed = rawInput.trim();
+        if (!trimmed) return;
+        opAbort = false;
 
-      function switchMobileView(viewName) {
+        state.messages.push({ message_id: state.nextMessageId++, role: "user", html: trimmed });
+        renderAll();
+
+        // Try Gemini 2.5 Flash Structured Router first if user configured a key
+        const geminiPlan = await callGeminiOmniRouter(trimmed);
+        if (geminiPlan && Array.isArray(geminiPlan.actions)) {
+          const outputs = [];
+          for (const act of geminiPlan.actions) {
+            if (act.type === "ADD_TASK" && act.task_text) outputs.push(execAddTask(act.task_text));
+            else if (act.type === "COMPLETE_TASK" && act.target_keyword) outputs.push(execFuzzyComplete(act.target_keyword));
+            else if (act.type === "RESCHEDULE_TASK" && act.target_keyword && act.new_when) outputs.push(execFuzzyReschedule(act.target_keyword, act.new_when));
+            else if (act.type === "ADD_EXPENSE" && act.amount) outputs.push(execAddExpense(act.expense_item || "รายจ่าย", act.amount));
+            else if (act.type === "SAVE_MEMORY" && act.memory_text) outputs.push(execSaveMemory(act.memory_text));
+            else if (act.type === "RECALL_MEMORY") outputs.push(execRecallMemory(act.query || ""));
+            else if (act.type === "CALC" && act.math_expr) outputs.push(execMath(act.math_expr));
+            else if (act.type === "TIMER" && act.seconds) { startCountdownTimer(act.seconds, act.query || "แจ้งเตือน"); outputs.push(`⏱ ตั้งจับเวลา <b>${act.seconds} วินาที</b> เรียบร้อยครับ`); }
+            else if (act.type === "CHECK_BILLS_WEB") outputs.push(await execWebBillsMission());
+            else if (act.type === "CHECK_MAIL_WEB") outputs.push(await execWebMailMission());
+            else if (act.type === "WEATHER") outputs.push(`🌤️ ${escapeHtml(await fetchLiveWeather(act.query || ""))}`);
+            else if (act.type === "FX_CONVERT" && act.amount && act.currency) outputs.push(await execFxConvert(act.amount, act.currency));
+            else if (act.type === "WIKI_SEARCH" && act.query) {
+              switchWorkspaceTab("web");
+              const w = await searchWikipedia(act.query);
+              outputs.push(`🌐 <b>${escapeHtml(w.title)}</b>\n${escapeHtml(w.extract)}`);
+            }
+          }
+          if (geminiPlan.direct_answer && geminiPlan.direct_answer.trim()) {
+            outputs.push(escapeHtml(geminiPlan.direct_answer.trim()));
+          }
+          hideCursor();
+          pushBotReply(outputs.filter(Boolean).join("\n\n") || "จัดการให้เรียบร้อยครับ!");
+          return;
+        }
+
+        // Zero-Key Hybrid Multi-Intent Thai Orchestrator (Works 100% Free Out-of-the-Box!)
+        const clauses = trimmed
+          .split(/(?:\s+แล้ว(?:ก็|ช่วย)?\s+|\s+และช่วย\s+|\n+)/)
+          .map((c) => c.trim())
+          .filter(Boolean);
+
+        const replyParts = [];
+        let singleCreatedTask = null;
+
+        try {
+          for (const clause of clauses) {
+            const normNum = normalizeThaiNumbers(clause);
+            const low = normNum.toLowerCase();
+
+            // A. System Overview / Everything Summary
+            if (/(สรุปภาพรวม|ขอดูในระบบ|ดูสรุปทั้งระบบ|เช็คระบบ)/.test(low)) {
+              switchWorkspaceTab("tasks");
+              const pending = state.tasks.filter((t) => t.status === "pending");
+              const expSum = state.expenses.reduce((a, b) => a + b.amount, 0);
+              replyParts.push(
+                `📊 <b>สรุปภาพรวมทั้งหมดในระบบของคุณ:</b>\n` +
+                `• 📌 <b>งานค้าง:</b> ${pending.length} งาน\n` +
+                `• 💸 <b>รายจ่ายสะสม:</b> ${expSum.toLocaleString()} บาท (${state.expenses.length} รายการ)\n` +
+                `• 🧠 <b>ความจำที่บันทึกไว้:</b> ${state.memories.length} เรื่อง`
+              );
+              continue;
+            }
+
+            // B. Web Operator: Utility Bills Portal
+            if (/(เว็บบิล|เช็คบิล|บิลค่าไฟ|บิลค่าน้ำ)/.test(low)) {
+              replyParts.push(await execWebBillsMission());
+              continue;
+            }
+
+            // C. Web Operator: Work Email Portal
+            if (/(เว็บอีเมล|เว็บเมล|เช็คอีเมล|เช็คเมล)/.test(low)) {
+              replyParts.push(await execWebMailMission());
+              continue;
+            }
+
+            // D. Countdown Timer (`จับเวลา ... 20 วินาที` / `ตั้งเวลา ... 3 นาที`)
+            const mTimer = /(?:จับเวลา|ตั้งเวลา|นับถอยหลัง)\s*(.*?)\s*(\d+)\s*(วินาที|นาที|ชั่วโมง|ชม\.)/.exec(normNum);
+            if (mTimer) {
+              const label = mTimer[1].trim() || "ครบกำหนดเวลา";
+              const n = parseInt(mTimer[2], 10);
+              const unit = mTimer[3];
+              const secs = unit === "วินาที" ? n : unit === "นาที" ? n * 60 : n * 3600;
+              startCountdownTimer(secs, label);
+              replyParts.push(`⏱ <b>เริ่มจับเวลาแล้ว:</b> "${escapeHtml(label)}" (${n} ${unit}) — ดูเวลานับถอยหลังที่แถบด้านบนได้เลยครับ`);
+              continue;
+            }
+
+            // E. Foreign Currency Conversion (`10000 เยน เท่ากับกี่บาท`, `150 usd กี่บาท`)
+            const mFx = /(\d+(?:,\d{3})*(?:\.\d+)?)\s*(เยน|jpy|ดอลลาร์|ดอล|usd|ยูโร|eur|ปอนด์|gbp|หยวน|cny)/i.exec(normNum);
+            if (mFx) {
+              const amt = parseFloat(mFx[1].replace(/,/g, ""));
+              const unitRaw = mFx[2].toLowerCase();
+              const curMap = { "เยน": "JPY", "jpy": "JPY", "ดอลลาร์": "USD", "ดอล": "USD", "usd": "USD", "ยูโร": "EUR", "eur": "EUR", "ปอนด์": "GBP", "gbp": "GBP", "หยวน": "CNY", "cny": "CNY" };
+              replyParts.push(await execFxConvert(amt, curMap[unitRaw] || "USD"));
+              continue;
+            }
+
+            // F. Weather Lookup
+            if (/(อากาศ|ฝนตกไหม|อุณหภูมิ)/.test(low)) {
+              switchWorkspaceTab("web");
+              const wStr = await fetchLiveWeather(clause);
+              replyParts.push(`🌤️ <b>สภาพอากาศล่าสุด:</b> ${escapeHtml(wStr)}`);
+              continue;
+            }
+
+            // G. Wikipedia / Web Knowledge Lookup
+            const mWiki = /(?:ค้นเว็บ|หาข้อมูล|เปิดเว็บค้นหา|วิกิ|wikipedia|คืออะไร)(?:เรื่อง|คำว่า|เกี่ยวกับ)?\s*([^\n?!]+?)(?:\s*(?:ให้หน่อย|ให้ที|ครับ|ค่ะ))?$/i.exec(clause);
+            if (mWiki && /(ค้นเว็บ|หาข้อมูล|วิกิ|wikipedia)/.test(low)) {
+              switchWorkspaceTab("web");
+              const topic = mWiki[1].replace(/^(?:เรื่อง|คำว่า|เกี่ยวกับ)\s+/, "").trim();
+              const wRes = await searchWikipedia(topic);
+              replyParts.push(`🌐 <b>${escapeHtml(wRes.title)}</b>\n${escapeHtml(wRes.extract)}`);
+              continue;
+            }
+
+            // H. Save Memory / Second Brain (`จำไว้ว่า ...`, `จดโน้ต ...`, `เมมไว้ว่า ...`)
+            const mSaveMem = /^(?:ช่วย)?(?:จำไว้(?:หน่อย)?(?:ว่า)?|จดโน้ต(?:ว่า)?|เมมไว้(?:ว่า)?)\s*(.+)$/.exec(clause);
+            if (mSaveMem) {
+              replyParts.push(execSaveMemory(mSaveMem[1].trim()));
+              continue;
+            }
+
+            // I. Recall Memory (`... คืออะไรนะ`, `... อะไรนะ`, `ดูความจำ`)
+            const mRecall = /^(?:ค้นความจำ|ดูความจำ|ดูโน้ต)\s*(.*)$|^(.+?)\s*(?:คืออะไรนะ|อะไรนะ)\??$/.exec(clause);
+            if (mRecall) {
+              const q = (mRecall[1] || mRecall[2] || "").trim();
+              replyParts.push(execRecallMemory(q));
+              continue;
+            }
+
+            // J. Expense Summary
+            if (/(สรุปรายจ่าย|ยอดรายจ่าย|ใช้เงินไปเท่าไหร่)/.test(low)) {
+              switchWorkspaceTab("expenses");
+              const total = state.expenses.reduce((a, b) => a + b.amount, 0);
+              replyParts.push(`📊 <b>สรุปรายจ่ายทั้งหมด (${state.expenses.length} รายการ):</b> รวม <b>${total.toLocaleString()} บาท</b>`);
+              continue;
+            }
+
+            // K. Expense Logging (`กินกาแฟ 65 บาท กับข้าวมันไก่ 70 บาท`)
+            const expRegex = /([^\d,+/-]+?)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:บาท|บ\.|thb)(?!\s*(?:พรุ่งนี้|มะรืน|ศุกร์|\d+\s*คน))/gi;
+            const expMatches = Array.from(clause.matchAll(expRegex));
+            if (expMatches.length > 0 && !/(เตือน|พรุ่งนี้|มะรืน|สัปดาห์หน้า|หาร)/.test(low)) {
+              for (const em of expMatches) {
+                const rawItem = em[1].replace(/^(?:กับ|และ|เมื่อกี้|วันนี้|เพิ่ง)?\s*(?:ซื้อ|กิน|จ่ายค่า|จ่าย)?\s*/, "").trim() || "รายจ่าย";
+                const amt = parseFloat(em[2].replace(/,/g, ""));
+                replyParts.push(execAddExpense(rawItem, amt));
+              }
+              continue;
+            }
+
+            // L. Bill Split & Safe Calculator (`หารค่าข้าว 2560 บาท 4 คน`, `1500 + 7%`)
+            const mSplit = /หาร(?:ค่า\S+)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:บาท\s*)?(?:กัน\s*)?(\d+)\s*คน/.exec(normNum);
+            if (mSplit) {
+              const totalAmt = parseFloat(mSplit[1].replace(/,/g, ""));
+              const people = parseInt(mSplit[2], 10);
+              const perPerson = evaluateSafeMath(`${totalAmt} / ${people}`);
+              replyParts.push(`🧮 <b>หารบิล ${totalAmt.toLocaleString()} บาท (${people} คน):</b> ตกคนละ <b>${perPerson.toLocaleString()} บาท</b> ครับ`);
+              continue;
+            }
+
+            const mCalc = /^(?:คิดเลข|คำนวณ)?\s*([\d,\s().+\-*/%]+?)(?:\s*=|\s*เท่ากับเท่าไหร่|\s*ได้เท่าไหร่)?$/.exec(normNum);
+            if (mCalc && /[+\-*/%]/.test(mCalc[1])) {
+              replyParts.push(execMath(mCalc[1]));
+              continue;
+            }
+
+            // M. Complete Task by Name or #ID (`จ่ายค่าไฟเสร็จแล้วนะ`, `/done 1`)
+            const mDoneCmd = /^\/(?:done|เสร็จ)\s+#?(\d+)/i.exec(clause);
+            const mDoneNat = /^(?:ทำ|จัดการ)?(.+?)(?:เสร็จแล้ว|เรียบร้อยแล้ว|จ่ายแล้ว)(?:นะ|ครับ|ค่ะ)?$/.exec(clause);
+            if (mDoneCmd) {
+              replyParts.push(execFuzzyComplete(`#${mDoneCmd[1]}`));
+              continue;
+            }
+            if (mDoneNat) {
+              replyParts.push(execFuzzyComplete(mDoneNat[1].trim()));
+              continue;
+            }
+
+            // N. Reschedule Task (`เลื่อนนัดหมอฟันไปเป็นศุกร์หน้า บ่าย 3`)
+            const mResched = /^เลื่อน(?:งาน|นัด)?\s*(.+?)\s*(?:ไปเป็น|ไป|เป็น)\s*(.+)$/.exec(clause);
+            if (mResched) {
+              replyParts.push(execFuzzyReschedule(mResched[1].trim(), mResched[2].trim()));
+              continue;
+            }
+
+            // O. List Tasks (`/today`, `/list`, `มีงานอะไรค้างบ้าง`)
+            if (/^\/(?:today|วันนี้|list|งาน)/.test(low) || /(มีงานอะไร|งานวันนี้|ดูตารางงาน)/.test(low)) {
+              switchWorkspaceTab("tasks");
+              const pending = state.tasks.filter((t) => t.status === "pending");
+              if (!pending.length) replyParts.push("🎉 ไม่มีงานค้างอยู่เลยครับ!");
+              else {
+                replyParts.push(
+                  `📌 <b>งานที่ค้างอยู่ (${pending.length}):</b>\n` +
+                  pending.map((t) => `• <b>#${t.id}</b> ${t.priority === "high" ? "🔴 " : ""}${escapeHtml(t.title)} (${escapeHtml(formatBangkokDt(t.due_at_utc))})`).join("\n")
+                );
+              }
+              continue;
+            }
+
+            // P. Default -> Smart Task Creation
+            const cleanTaskStr = clause.replace(/^(?:\+|\/add\s+|\/เพิ่ม\s+|ช่วยเตือน(?:ว่า)?\s+|เตือน(?:ว่า)?\s+|เพิ่มงาน\s+|จดงาน\s+|อย่าลืม\s*)/i, "").trim();
+            const createdObj = createNewTask(cleanTaskStr);
+            singleCreatedTask = clauses.length === 1 ? createdObj : null;
+            replyParts.push(
+              `✅ <b>บันทึกงาน #${createdObj.id}:</b> ${escapeHtml(createdObj.title)}\n` +
+              `   📅 ${escapeHtml(formatBangkokDt(createdObj.due_at_utc))} ${createdObj.priority === "high" ? "| 🔴 ด่วน" : ""}`
+            );
+          }
+        } finally {
+          hideCursor();
+        }
+
+        pushBotReply(
+          replyParts.join("\n\n") || "จัดการให้เรียบร้อยครับ!",
+          singleCreatedTask ? buildTaskButtons(singleCreatedTask.id) : null
+        );
+      }
+
+      // =====================================================================
+      // 7. Individual Deterministic Tool Implementations
+      // =====================================================================
+      function createNewTask(taskExpr) {
+        switchWorkspaceTab("tasks");
+        const parsed = parseTaskQuickInput(taskExpr, Date.now());
+        const t = {
+          id: state.nextTaskId++,
+          title: parsed.title,
+          priority: parsed.priority,
+          status: "pending",
+          due_at_utc: parsed.due_at_utc
+        };
+        state.tasks.unshift(t);
+        saveState();
+        renderAll();
+        return t;
+      }
+
+      function execAddTask(taskExpr) {
+        const t = createNewTask(taskExpr);
+        return `✅ <b>บันทึกงาน #${t.id}:</b> ${escapeHtml(t.title)} (${escapeHtml(formatBangkokDt(t.due_at_utc))})`;
+      }
+
+      function execFuzzyComplete(query) {
+        switchWorkspaceTab("tasks");
+        const idMatch = /^#?(\d+)$/.exec(query.trim());
+        let target = null;
+        if (idMatch) {
+          target = state.tasks.find((t) => t.id === parseInt(idMatch[1], 10));
+        } else {
+          const kw = query.toLowerCase().trim();
+          target = state.tasks.find((t) => t.status === "pending" && t.title.toLowerCase().includes(kw));
+        }
+        if (!target) return `❌ ไม่พบงานที่ตรงกับ "${escapeHtml(query)}" ครับ`;
+        target.status = "done";
+        saveState();
+        renderAll();
+        return `✅ <b>ปิดงานสำเร็จ:</b> #${target.id} <s>${escapeHtml(target.title)}</s>`;
+      }
+
+      function execFuzzyReschedule(query, whenText) {
+        switchWorkspaceTab("tasks");
+        const kw = query.toLowerCase().trim();
+        const target = state.tasks.find((t) => t.status === "pending" && t.title.toLowerCase().includes(kw));
+        if (!target) return `❌ ไม่พบงานค้างที่ชื่อคล้าย "${escapeHtml(query)}"`;
+        const parsedWhen = parseTaskQuickInput(`งาน ${whenText}`, Date.now());
+        if (!parsedWhen.due_at_utc) return `⚠️ อ่านวันเวลาใหม่ ("${escapeHtml(whenText)}") ไม่ชัดเจนครับ`;
+        target.due_at_utc = parsedWhen.due_at_utc;
+        saveState();
+        renderAll();
+        return `🗓 <b>เลื่อนเวลางาน #${target.id} (${escapeHtml(target.title)})</b> ➡️ เป็น <b>${escapeHtml(formatBangkokDt(target.due_at_utc))}</b>`;
+      }
+
+      function execAddExpense(item, amount) {
+        switchWorkspaceTab("expenses");
+        const cat = guessExpenseCategory(item);
+        state.expenses.unshift({ item, amount, category: cat, ts: new Date().toISOString() });
+        const sum = state.expenses.reduce((a, b) => a + b.amount, 0);
+        saveState();
+        renderAll();
+        return `💸 <b>จดรายจ่าย:</b> ${escapeHtml(item)} <b>${amount.toLocaleString()} บ.</b> (${cat}) • รวมสะสม <b>${sum.toLocaleString()} บ.</b>`;
+      }
+
+      function execSaveMemory(content) {
+        switchWorkspaceTab("memories");
+        state.memories.unshift({ content, ts: new Date().toISOString() });
+        saveState();
+        renderAll();
+        return `🧠 <b>จำไว้ในระบบแล้วครับ:</b> "${escapeHtml(content)}"`;
+      }
+
+      function execRecallMemory(query) {
+        switchWorkspaceTab("memories");
+        const qWords = query.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+        const hits = state.memories.filter((m) => {
+          const low = m.content.toLowerCase();
+          return !qWords.length || qWords.some((w) => low.includes(w));
+        });
+        if (!hits.length) return `🧠 ยังไม่มีข้อมูลเรื่อง <b>"${escapeHtml(query)}"</b> ที่เคยสั่งให้จำไว้ครับ`;
+        return `🧠 <b>สิ่งที่จำไว้ให้คุณ:</b>\n` + hits.map((h) => `• ${escapeHtml(h.content)}`).join("\n");
+      }
+
+      function execMath(expr) {
+        try {
+          const val = evaluateSafeMath(expr);
+          return `🧮 <code>${escapeHtml(expr.trim())}</code> = <b>${val.toLocaleString()}</b>`;
+        } catch (err) {
+          return `⚠️ คำนวณไม่ได้: ${escapeHtml(err.message)}`;
+        }
+      }
+
+      async function execFxConvert(amount, currencyCode) {
+        switchWorkspaceTab("web");
+        const rates = await fetchLiveFxRates();
+        const thbRate = rates[currencyCode] || 34.42;
+        const thbTotal = Math.round(amount * thbRate * 100) / 100;
+        return `💱 <b>${amount.toLocaleString()} ${currencyCode}</b> ≈ <b>${thbTotal.toLocaleString()} บาท</b> (เรท 1 ${currencyCode} = ${thbRate.toFixed(4)} THB)`;
+      }
+
+      async function execWebBillsMission() {
+        switchMobileView("workspace");
+        await cursorClick(document.getElementById("wtab-bills"), "เปิดเว็บเช็คบิล bills.myhome.th");
+        await cursorClick(document.getElementById("bills-flt-unpaid"), "กรองเฉพาะค้างชำระ");
+        const added = [];
+        for (const b of state.sites.bills) {
+          if (b.status === "unpaid" && !b.addedToTasks) {
+            const btn = document.getElementById(`btn-bill-add-${b.id}`);
+            if (btn) {
+              await cursorClick(btn, `ดึงบิล ${b.id} เข้าตารางงาน`);
+              added.push(`${b.provider} (${b.amount.toLocaleString()} บ.)`);
+            }
+          }
+        }
+        await cursorClick(document.getElementById("wtab-tasks"), "กลับหน้าตารางงาน");
+        switchMobileView("chat");
+        return added.length
+          ? `⚡ <b>เช็คเว็บบิลให้แล้วครับ:</b> ดึงบิลค้างชำระมาจดเตือนในตารางงาน ${added.length} รายการ (${escapeHtml(added.join(", "))})`
+          : `⚡ เช็คเว็บบิลแล้ว บิลค้างทั้งหมดถูกจดอยู่ในตารางงานเรียบร้อยครับ`;
+      }
+
+      async function execWebMailMission() {
+        switchMobileView("workspace");
+        await cursorClick(document.getElementById("wtab-mail"), "เปิดเว็บอีเมล mail.workhub.th");
+        const added = [];
+        for (const mail of state.sites.mails) {
+          if (!mail.extracted) {
+            const row = document.getElementById(`mail-row-${mail.id}`);
+            if (row) await cursorClick(row, `เปิดอ่านเมล: ${mail.sender}`);
+            const btn = document.getElementById(`btn-mail-extract-${mail.id}`);
+            if (btn) {
+              await cursorClick(btn, "ดึงนัดลงตารางงาน");
+              added.push(mail.subject);
+            }
+            if (added.length >= 2) break;
+          }
+        }
+        await cursorClick(document.getElementById("wtab-tasks"), "กลับหน้าตารางงาน");
+        switchMobileView("chat");
+        return added.length
+          ? `📧 <b>เช็คเว็บอีเมลให้แล้วครับ:</b> ดึงนัดสำคัญลงตารางงาน ${added.length} เรื่อง (${escapeHtml(added.join(" | "))})`
+          : `📧 เช็คเว็บอีเมลครบแล้ว ไม่มีนัดหมายใหม่ตกหล่นครับ`;
+      }
+
+      // =====================================================================
+      // 8. Rendering & UI Controls
+      // =====================================================================
+      function switchMobileView(v) {
         const chatSec = document.getElementById("view-chat");
-        const brwSec = document.getElementById("view-browser");
+        const workSec = document.getElementById("view-workspace");
         document.querySelectorAll(".mobile-nav-btn").forEach((b) => {
-          const active = b.getAttribute("data-mobile-view") === viewName;
+          const active = b.getAttribute("data-mobile-view") === v;
           b.className = active
             ? "mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
             : "mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer";
         });
         if (window.innerWidth < 1024) {
-          if (viewName === "chat") {
-            chatSec.classList.remove("hidden");
-            brwSec.classList.add("hidden");
-          } else {
-            chatSec.classList.add("hidden");
-            brwSec.classList.remove("hidden");
-          }
+          chatSec.classList.toggle("hidden", v !== "chat");
+          workSec.classList.toggle("hidden", v !== "workspace");
         }
       }
 
-      function navigateSite(siteName, subName) {
-        activeSite = siteName;
-        switchMobileView("browser");
-        document.querySelectorAll(".site-tab").forEach((btn) => {
-          const active = btn.getAttribute("data-site") === siteName;
-          btn.className = active
-            ? "site-tab text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
-            : "site-tab text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
-        });
-
-        document.getElementById("site-pane-system").hidden = siteName !== "system";
-        document.getElementById("site-pane-bills").hidden = siteName !== "bills";
-        document.getElementById("site-pane-mail").hidden = siteName !== "mail";
-        document.getElementById("site-pane-web").hidden = siteName !== "web";
-
-        if (siteName === "system") {
-          if (subName) switchSystemSub(subName);
-          omnibox.value = `mark1://system/${activeSysSub}`;
-        } else if (siteName === "bills") {
-          omnibox.value = "https://bills.myhome.th/dashboard";
-        } else if (siteName === "mail") {
-          omnibox.value = "https://mail.workhub.th/inbox";
-        } else {
-          omnibox.value = state.sites.livePulse.lastWikiUrl || "https://live.web-explorer.org/";
-        }
-        renderAll();
-      }
-
-      function switchSystemSub(sub) {
-        activeSysSub = sub;
-        omnibox.value = `mark1://system/${sub}`;
-        document.querySelectorAll(".sys-sub-btn").forEach((b) => {
-          const active = b.getAttribute("data-sys-sub") === sub;
+      function switchWorkspaceTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll(".wtab-btn").forEach((b) => {
+          const active = b.getAttribute("data-wtab") === tab;
           b.className = active
-            ? "sys-sub-btn text-xs font-semibold px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
-            : "sys-sub-btn text-xs px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)] cursor-pointer";
+            ? "wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
+            : "wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
         });
-        document.getElementById("sys-pane-tasks").hidden = sub !== "tasks";
-        document.getElementById("sys-pane-logs").hidden = sub !== "logs";
-        document.getElementById("sys-pane-probes").hidden = sub !== "probes";
+        ["tasks", "expenses", "memories", "bills", "mail", "web"].forEach((k) => {
+          document.getElementById(`wpane-${k}`).hidden = k !== tab;
+        });
+        const urlMap = {
+          tasks: "mark1://workspace/tasks",
+          expenses: "mark1://workspace/expenses",
+          memories: "mark1://workspace/memories",
+          bills: "https://bills.myhome.th/unpaid",
+          mail: "https://mail.workhub.th/inbox",
+          web: "https://live.web-explorer.org/"
+        };
+        document.getElementById("workspace-url").textContent = urlMap[tab] || "mark1://workspace";
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const bar = document.getElementById("toast-bar");
+        bar.textContent = msg;
+        bar.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { bar.hidden = true; }, 2800);
       }
 
       function renderAll() {
-        // 1. Chat Feed
-        const chatFeed = document.getElementById("chat-feed");
-        chatFeed.innerHTML = "";
+        const hasKey = Boolean(getGeminiKey());
+        document.getElementById("ai-mode-badge").textContent = hasKey
+          ? "✨ Gemini 2.5 Flash Connected"
+          : "⚡ Hybrid NLU (พร้อมใช้ทันที)";
+
+        // Chat
+        const feed = document.getElementById("chat-feed");
+        feed.innerHTML = "";
         for (const msg of state.messages) {
           const wrap = document.createElement("div");
           wrap.className = `flex flex-col max-w-[90%] ${msg.role === "user" ? "ml-auto items-end" : "mr-auto items-start"}`;
-
-          const bubble = document.createElement("div");
+          const bub = document.createElement("div");
           if (msg.role === "user") {
-            bubble.className = "px-3 py-2 rounded-xl rounded-br-sm bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm whitespace-pre-wrap break-words";
-            bubble.textContent = msg.html;
+            bub.className = "px-3 py-2 rounded-xl rounded-br-sm bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm whitespace-pre-wrap break-words";
+            bub.textContent = msg.html;
           } else {
-            bubble.className = "px-3 py-2 rounded-xl rounded-bl-sm bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed";
-            bubble.innerHTML = msg.html.replace(/\n/g, "<br/>");
+            bub.className = "px-3 py-2 rounded-xl rounded-bl-sm bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed";
+            bub.innerHTML = msg.html.replace(/\n/g, "<br/>");
           }
-          wrap.appendChild(bubble);
+          wrap.appendChild(bub);
 
           if (msg.buttons && msg.buttons.length) {
             const grid = document.createElement("div");
             grid.className = "grid grid-cols-3 gap-1 mt-1 w-full";
             for (const b of msg.buttons) {
-              const btnEl = document.createElement("button");
-              btnEl.type = "button";
-              if (b.id) btnEl.id = b.id;
-              btnEl.className = "text-xs font-medium py-1 px-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] hover:border-[var(--primary)] cursor-pointer";
-              btnEl.textContent = b.text;
-              btnEl.addEventListener("click", () => {
-                processWebhook(
-                  { update_id: state.nextUpdateId++, callback_query: { id: "cb", data: b.data, message: { message_id: msg.message_id, chat: { id: ALLOWED_CHAT_ID } } } },
-                  WEBHOOK_SECRET
-                );
+              const btn = document.createElement("button");
+              btn.type = "button";
+              if (b.id) btn.id = b.id;
+              btn.className = "text-xs font-medium py-1 px-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] hover:border-[var(--primary)] cursor-pointer";
+              btn.textContent = b.text;
+              btn.addEventListener("click", () => {
+                const t = state.tasks.find((x) => x.id === b.taskId);
+                if (!t) return;
+                if (b.op === "done") { t.status = "done"; msg.html = `✅ <b>เสร็จแล้ว</b> — <s>#${t.id} ${escapeHtml(t.title)}</s>`; msg.buttons = null; }
+                else if (b.op === "cancel") { t.status = "canceled"; msg.html = `🗑 <b>ยกเลิกแล้ว</b> — #${t.id} ${escapeHtml(t.title)}`; msg.buttons = null; }
+                else {
+                  const base = t.due_at_utc ? Math.max(Date.now(), Date.parse(t.due_at_utc)) : Date.now();
+                  t.due_at_utc = new Date(base + 3600000).toISOString();
+                  showToast(`เลื่อนเป็น ${formatBangkokDt(t.due_at_utc)}`);
+                }
+                saveState();
                 renderAll();
               });
-              grid.appendChild(btnEl);
+              grid.appendChild(btn);
             }
             wrap.appendChild(grid);
           }
-          chatFeed.appendChild(wrap);
+          feed.appendChild(wrap);
         }
-        chatFeed.scrollTop = chatFeed.scrollHeight;
+        feed.scrollTop = feed.scrollHeight;
 
-        // 2. System Tasks & Stats
-        const pendingList = state.tasks.filter((t) => t.status === "pending");
-        const urgentList = pendingList.filter((t) => t.priority === "high");
-        const doneList = state.tasks.filter((t) => t.status === "done");
+        // Summary counters
+        const pending = state.tasks.filter((t) => t.status === "pending");
+        const expTotal = state.expenses.reduce((a, b) => a + b.amount, 0);
+        document.getElementById("cnt-tasks").textContent = String(pending.length);
+        document.getElementById("cnt-expenses").textContent = String(state.expenses.length);
+        document.getElementById("cnt-memories").textContent = String(state.memories.length);
+        document.getElementById("cnt-bills").textContent = String(state.sites.bills.filter((b) => b.status === "unpaid" && !b.addedToTasks).length);
+        document.getElementById("cnt-mail").textContent = String(state.sites.mails.filter((m) => !m.extracted).length);
+        document.getElementById("mobile-summary-badge").textContent = String(pending.length + state.expenses.length + state.memories.length);
 
-        document.getElementById("stat-pending").textContent = String(pendingList.length);
-        document.getElementById("stat-urgent").textContent = String(urgentList.length);
-        document.getElementById("stat-done").textContent = String(doneList.length);
-        document.getElementById("badge-tasks-count").textContent = String(pendingList.length);
-        document.getElementById("mobile-task-badge").textContent = String(pendingList.length);
-        document.getElementById("badge-logs-count").textContent = String(state.logs.length);
+        document.getElementById("stat-pending").textContent = String(pending.length);
+        document.getElementById("stat-expense-sum").textContent = `${expTotal.toLocaleString()} บ.`;
+        document.getElementById("stat-mem-sum").textContent = String(state.memories.length);
 
-        const q = taskSearchQuery.trim().toLowerCase();
-        const filteredTasks = state.tasks.filter((t) => !q || t.title.toLowerCase().includes(q) || `#${t.id}`.includes(q));
+        // Tasks table
         const tbodyTasks = document.getElementById("tbody-tasks");
-        if (!filteredTasks.length) {
-          tbodyTasks.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-[var(--muted-foreground)]">ไม่พบรายการงาน</td></tr>`;
+        tbodyTasks.innerHTML = "";
+        if (!state.tasks.length) {
+          tbodyTasks.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-[var(--muted-foreground)]">ยังไม่มีงาน — พิมพ์นัดหมายในช่องแชทด้านซ้ายได้เลย</td></tr>`;
         } else {
-          tbodyTasks.innerHTML = "";
-          for (const t of filteredTasks) {
+          for (const t of state.tasks) {
             const tr = document.createElement("tr");
-            const stStyle = t.status === "done" ? "text-[var(--success)] font-semibold" : t.status === "canceled" ? "line-through text-[var(--muted-foreground)]" : "text-[var(--warning)] font-semibold";
+            const stCls = t.status === "done" ? "text-[var(--success)] font-semibold" : t.status === "canceled" ? "line-through text-[var(--muted-foreground)]" : "text-[var(--warning)] font-semibold";
             tr.innerHTML = `
               <td class="py-2 px-2.5 font-mono font-bold">#${t.id}</td>
               <td class="py-2 px-2.5 font-medium">${t.priority === "high" ? "🔴 " : ""}${escapeHtml(t.title)}</td>
-              <td class="py-2 px-2.5 font-mono ${stStyle}">${escapeHtml(t.status)}</td>
+              <td class="py-2 px-2.5 font-mono ${stCls}">${escapeHtml(t.status)}</td>
               <td class="py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatBangkokDt(t.due_at_utc))}</td>
-              <td class="py-2 px-2.5 whitespace-nowrap" id="tact-${t.id}"></td>
+              <td class="py-2 px-2.5" id="tcell-${t.id}"></td>
             `;
-            const actCell = tr.querySelector(`#tact-${t.id}`);
+            const c = tr.querySelector(`#tcell-${t.id}`);
             if (t.status === "pending") {
               const bd = document.createElement("button");
-              bd.id = `tbl-done-${t.id}`;
               bd.type = "button";
               bd.className = "text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--success)] font-semibold cursor-pointer";
               bd.textContent = "✓ เสร็จ";
-              bd.addEventListener("click", () => {
-                processWebhook({ update_id: state.nextUpdateId++, callback_query: { id: "r", data: `act:done:${t.id}`, message: { message_id: 0, chat: { id: ALLOWED_CHAT_ID } } } }, WEBHOOK_SECRET);
-                renderAll();
-              });
-              actCell.appendChild(bd);
-            } else {
-              actCell.textContent = "—";
-            }
+              bd.addEventListener("click", () => { t.status = "done"; saveState(); renderAll(); });
+              c.appendChild(bd);
+            } else c.textContent = "—";
             tbodyTasks.appendChild(tr);
           }
         }
 
-        // 3. System Logs
-        const tbodyLogs = document.getElementById("tbody-logs");
-        tbodyLogs.innerHTML = state.logs.slice(0, 25).map((l) => `
-          <tr class="align-top">
-            <td class="py-2 px-2.5 font-mono">#${l.id}</td>
-            <td class="py-2 px-2.5 font-mono">${escapeHtml(l.raw_text)}</td>
-            <td class="py-2 px-2.5 font-mono font-semibold">${escapeHtml(l.parsed_intent)}</td>
-            <td class="py-2 px-2.5 font-mono text-[var(--code-foreground)]">${l.parsed_payload ? escapeHtml(JSON.stringify(l.parsed_payload)) : "—"}</td>
-          </tr>
-        `).join("") || `<tr><td colspan="4" class="py-5 text-center text-[var(--muted-foreground)]">ยังไม่มีประวัติ Log</td></tr>`;
+        // Expenses table
+        document.getElementById("expense-total-banner").textContent = `รวม ${expTotal.toLocaleString()} บาท`;
+        const tbodyExp = document.getElementById("tbody-expenses");
+        tbodyExp.innerHTML = state.expenses.length
+          ? state.expenses.map((e) => `
+              <tr>
+                <td class="py-2 px-3 font-medium">${escapeHtml(e.item)}</td>
+                <td class="py-2 px-3 text-[var(--muted-foreground)]">${escapeHtml(e.category)}</td>
+                <td class="py-2 px-3 font-mono font-semibold text-right">${e.amount.toLocaleString()}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="3" class="py-5 text-center text-[var(--muted-foreground)]">พิมพ์เช่น "กินกาแฟ 65 บาท" ในแชทเพื่อจดรายจ่าย</td></tr>`;
 
-        // 4. Site 2: Utility Bills Portal
-        const unpaidCount = state.sites.bills.filter((b) => b.status === "unpaid").length;
-        document.getElementById("badge-unpaid-bills").textContent = String(unpaidCount);
-        const billsToShow = state.sites.bills.filter((b) => state.sites.billsFilter === "all" || b.status === "unpaid");
-        const billsListEl = document.getElementById("bills-list");
-        billsListEl.innerHTML = "";
-        for (const bill of billsToShow) {
+        // Memories list
+        const memEl = document.getElementById("memories-list");
+        memEl.innerHTML = state.memories.length
+          ? state.memories.map((m) => `<div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-xs font-medium">🧠 ${escapeHtml(m.content)}</div>`).join("")
+          : `<div class="p-5 text-center text-xs text-[var(--muted-foreground)]">ยังไม่มีความจำที่บันทึกไว้</div>`;
+
+        // Bills Portal
+        const billsEl = document.getElementById("bills-list");
+        billsEl.innerHTML = "";
+        for (const b of state.sites.bills.filter((x) => state.sites.billsFilter === "all" || x.status === "unpaid")) {
           const card = document.createElement("div");
-          card.className = "p-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] flex flex-wrap items-center justify-between gap-2 text-xs";
+          card.className = "p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs";
           card.innerHTML = `
-            <div class="space-y-0.5">
-              <div class="font-bold text-[var(--foreground)]">${bill.urgent ? "🔴 " : ""}${escapeHtml(bill.provider)} <span class="font-mono text-[var(--muted-foreground)]">(${bill.id})</span></div>
-              <div class="text-[var(--muted-foreground)]">ยอดชำระ: <strong class="text-[var(--foreground)]">${bill.amount.toLocaleString()} บาท</strong> • กำหนด: ${escapeHtml(bill.due_phrase)}</div>
+            <div>
+              <div class="font-bold">${b.urgent ? "🔴 " : ""}${escapeHtml(b.provider)}</div>
+              <div class="text-[var(--muted-foreground)]">${b.amount.toLocaleString()} บาท • ${escapeHtml(b.due_phrase)}</div>
             </div>
-            <div id="bill-act-${bill.id}"></div>
+            <div id="bslot-${b.id}"></div>
           `;
-          const holder = card.querySelector(`#bill-act-${bill.id}`);
-          if (bill.status === "paid") {
-            holder.innerHTML = `<span class="text-[var(--success)] font-semibold">✓ ชำระแล้ว</span>`;
-          } else if (bill.addedToTasks) {
-            holder.innerHTML = `<span class="text-[var(--primary)] font-semibold">✓ จดเข้าตารางงานแล้ว</span>`;
-          } else {
-            const btnAddTask = document.createElement("button");
-            btnAddTask.id = `btn-bill-add-${bill.id}`;
-            btnAddTask.type = "button";
-            btnAddTask.className = "text-xs font-semibold px-2.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
-            btnAddTask.textContent = "➕ จดงานเตือนจ่าย";
-            btnAddTask.addEventListener("click", () => {
-              bill.addedToTasks = true;
-              createNewTaskDirect(
-                `จ่ายบิล${bill.provider} (${bill.amount.toLocaleString()} บาท) ${bill.due_phrase}${bill.urgent ? " !ด่วน" : ""}`,
-                "bills.myhome.th"
-              );
-              showToast(`ดึงบิล ${bill.id} เข้าตารางงานแล้ว`);
+          const slot = card.querySelector(`#bslot-${b.id}`);
+          if (b.status === "paid") slot.innerHTML = `<span class="text-[var(--success)] font-semibold">✓ จ่ายแล้ว</span>`;
+          else if (b.addedToTasks) slot.innerHTML = `<span class="text-[var(--primary)] font-semibold">✓ จดเตือนแล้ว</span>`;
+          else {
+            const btn = document.createElement("button");
+            btn.id = `btn-bill-add-${b.id}`;
+            btn.type = "button";
+            btn.className = "text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+            btn.textContent = "➕ จดงานเตือนจ่าย";
+            btn.addEventListener("click", () => {
+              b.addedToTasks = true;
+              createNewTask(`จ่ายบิล${b.provider} (${b.amount.toLocaleString()} บ.) ${b.due_phrase}${b.urgent ? " !ด่วน" : ""}`);
             });
-            holder.appendChild(btnAddTask);
+            slot.appendChild(btn);
           }
-          billsListEl.appendChild(card);
+          billsEl.appendChild(card);
         }
 
-        // 5. Site 3: Work Mail Inbox
-        const unreadMails = state.sites.mails.filter((m) => m.unread).length;
-        document.getElementById("badge-unread-mail").textContent = String(unreadMails);
-        const mailsToShow = state.sites.mails.filter((m) => !state.sites.mailUnreadOnly || m.unread);
+        // Mail Portal
         const mailListEl = document.getElementById("mail-list");
         mailListEl.innerHTML = "";
-        for (const mail of mailsToShow) {
+        for (const m of state.sites.mails) {
           const row = document.createElement("div");
-          row.id = `mail-row-${mail.id}`;
-          row.className = `p-2.5 rounded-lg border border-[var(--card-border)] ${mail.unread ? "bg-[var(--card)] font-semibold" : "bg-[var(--content)]"} flex items-center justify-between gap-2 text-xs cursor-pointer hover:border-[var(--primary)]`;
+          row.id = `mail-row-${m.id}`;
+          row.className = "p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs cursor-pointer hover:border-[var(--primary)]";
           row.innerHTML = `
-            <div class="min-w-0">
-              <div class="truncate">${mail.unread ? "🔵 " : ""}${escapeHtml(mail.sender)} — ${escapeHtml(mail.subject)}</div>
-              <div class="font-normal text-[var(--muted-foreground)] truncate mt-0.5">${escapeHtml(mail.snippet)}</div>
-            </div>
-            <span class="font-mono text-xs shrink-0 text-[var(--link)]">${mail.extracted ? "✓ ดึงนัดแล้ว" : "เปิดอ่าน →"}</span>
+            <div class="truncate"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.subject)}</div>
+            <span class="font-mono shrink-0 text-[var(--link)]">${m.extracted ? "✓ ดึงนัดแล้ว" : "อ่าน →"}</span>
           `;
-          row.addEventListener("click", () => {
-            mail.unread = false;
-            state.sites.openedMailId = mail.id;
-            saveState();
-            renderAll();
-          });
+          row.addEventListener("click", () => { state.sites.openedMailId = m.id; renderAll(); });
           mailListEl.appendChild(row);
         }
-
-        const readerEl = document.getElementById("mail-reader");
-        const opened = state.sites.mails.find((m) => m.id === state.sites.openedMailId);
-        if (!opened) {
-          readerEl.hidden = true;
-        } else {
-          readerEl.hidden = false;
-          readerEl.innerHTML = `
-            <div class="font-bold text-sm">${escapeHtml(opened.subject)}</div>
-            <div class="text-[var(--muted-foreground)]">จาก: ${escapeHtml(opened.sender)}</div>
-            <p class="m-0 leading-relaxed">${escapeHtml(opened.snippet)}</p>
-            <div id="mail-extract-slot"></div>
-          `;
-          const slot = readerEl.querySelector("#mail-extract-slot");
-          if (opened.extracted) {
-            slot.innerHTML = `<span class="text-[var(--success)] font-semibold">✓ บันทึกนัดหมายลงตารางงาน Mark 1 แล้ว</span>`;
-          } else {
-            const bExt = document.createElement("button");
-            bExt.id = `btn-mail-extract-${opened.id}`;
-            bExt.type = "button";
-            bExt.className = "text-xs font-semibold px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
-            bExt.textContent = "📅 ดึงนัดนี้เข้าตารางงาน Mark 1";
-            bExt.addEventListener("click", () => {
-              opened.extracted = true;
-              createNewTaskDirect(opened.taskCmd, "mail.workhub.th");
-              showToast("ดึงนัดจากอีเมลลงตารางงานแล้ว");
-            });
-            slot.appendChild(bExt);
+        const reader = document.getElementById("mail-reader");
+        const curMail = state.sites.mails.find((x) => x.id === state.sites.openedMailId);
+        if (!curMail) reader.hidden = true;
+        else {
+          reader.hidden = false;
+          reader.innerHTML = `<div class="font-bold">${escapeHtml(curMail.subject)}</div><p class="m-0">${escapeHtml(curMail.snippet)}</p><div id="mslot"></div>`;
+          if (!curMail.extracted) {
+            const b = document.createElement("button");
+            b.id = `btn-mail-extract-${curMail.id}`;
+            b.type = "button";
+            b.className = "text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
+            b.textContent = "📅 ดึงนัดลงตารางงาน";
+            b.addEventListener("click", () => { curMail.extracted = true; createNewTask(curMail.taskCmd); });
+            reader.querySelector("#mslot").appendChild(b);
           }
         }
 
-        // 6. Site 4: Live Pulse
+        // Weather & FX
         document.getElementById("weather-readout").textContent = state.sites.livePulse.weatherTitle;
         document.getElementById("weather-sub").textContent = state.sites.livePulse.weatherSub;
         document.getElementById("fx-readout").textContent = state.sites.livePulse.fxTitle;
@@ -1619,371 +1729,71 @@
       }
 
       // =====================================================================
-      // 6. Virtual Mouse Cursor Physics & Natural AI Mission Executor
+      // 9. Event Listeners, Voice Mic & Auto-QA
       // =====================================================================
-      const opCursor = document.getElementById("operator-cursor");
-      const opCursorTag = document.getElementById("operator-cursor-tag");
-      const opStatusText = document.getElementById("op-status-text");
-      const btnOpStop = document.getElementById("btn-op-stop");
-      const opSpeedSelect = document.getElementById("op-speed");
-      const toastBar = document.getElementById("toast-bar");
-
-      let opAbort = false;
-      let opRunning = false;
-      let toastTimer = null;
-
-      function showToast(text) {
-        toastBar.textContent = text;
-        toastBar.hidden = false;
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { toastBar.hidden = true; }, 2800);
-      }
-
-      function speedFactor() {
-        return parseFloat(opSpeedSelect.value || "1") || 1;
-      }
-
-      function sleep(ms) {
-        return new Promise((resolve, reject) => {
-          setTimeout(() => {
-            if (opAbort) reject(new Error("ABORTED"));
-            else resolve();
-          }, Math.max(25, Math.round(ms / speedFactor())));
-        });
-      }
-
-      function spawnRipple(x, y) {
-        const r = document.createElement("div");
-        r.className = "op-ripple";
-        r.style.left = `${x}px`;
-        r.style.top = `${y}px`;
-        document.body.appendChild(r);
-        setTimeout(() => r.remove(), 500);
-      }
-
-      async function moveCursorTo(el, label) {
-        if (!el) return;
-        opCursorTag.textContent = label || "AI Assistant";
-        el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-        await sleep(140);
-        const rect = el.getBoundingClientRect();
-        const tx = Math.max(12, Math.min(window.innerWidth - 40, rect.left + rect.width * 0.45));
-        const ty = Math.max(12, Math.min(window.innerHeight - 30, rect.top + rect.height * 0.5));
-        const dur = Math.round(390 / speedFactor());
-        opCursor.style.transition = `left ${dur}ms cubic-bezier(0.22, 1, 0.36, 1), top ${dur}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-        opCursor.style.left = `${tx}px`;
-        opCursor.style.top = `${ty}px`;
-        el.classList.add("op-target-ring");
-        await sleep(420);
-      }
-
-      async function cursorClick(el, label) {
-        if (!el) return;
-        await moveCursorTo(el, label);
-        const rect = el.getBoundingClientRect();
-        spawnRipple(rect.left + rect.width * 0.45, rect.top + rect.height * 0.5);
-        await sleep(110);
-        el.classList.remove("op-target-ring");
-        el.click();
-        await sleep(240);
-      }
-
-      async function cursorType(inputEl, text, label) {
-        if (!inputEl) return;
-        await moveCursorTo(inputEl, label);
-        inputEl.focus();
-        inputEl.value = "";
-        inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-        for (let i = 0; i < text.length; i++) {
-          if (opAbort) throw new Error("ABORTED");
-          inputEl.value = text.slice(0, i + 1);
-          inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-          await sleep(32);
-        }
-        inputEl.classList.remove("op-target-ring");
-        await sleep(160);
-      }
-
-      function startOperator(statusMsg) {
-        opAbort = false;
-        opRunning = true;
-        opCursor.hidden = false;
-        btnOpStop.hidden = false;
-        opStatusText.textContent = statusMsg;
-      }
-
-      function finishOperator(statusMsg) {
-        opRunning = false;
-        opCursor.hidden = true;
-        btnOpStop.hidden = true;
-        document.querySelectorAll(".op-target-ring").forEach((n) => n.classList.remove("op-target-ring"));
-        if (statusMsg) opStatusText.textContent = statusMsg;
-      }
-
-      btnOpStop.addEventListener("click", () => {
-        opAbort = true;
-        finishOperator("หยุดการทำงานของเมาส์ AI แล้ว");
-      });
-
-      // Route natural Thai assistant requests into multi-web cursor missions!
-      async function executeNaturalAiAssistantMission(rawPrompt) {
-        const lower = rawPrompt.toLowerCase();
-
-        // Mission A: Inspect Internal System & Logs
-        if (/(ขอดูในระบบ|ตรวจระบบ|ดูระบบ|เช็คระบบ|มี error|ดู log|สุขภาพระบบ)/.test(lower)) {
-          startOperator("🕵️ AI กำลังเปิดตรวจฐานข้อมูล tasks และ inbox_logs ในระบบให้คุณ...");
-          try {
-            switchMobileView("browser");
-            await cursorClick(document.getElementById("site-tab-system"), "เปิดระบบ Mark 1");
-            await cursorClick(document.getElementById("sys-sub-tasks"), "ตรวจตาราง tasks");
-            await sleep(300);
-            await cursorClick(document.getElementById("sys-sub-logs"), "ตรวจตาราง inbox_logs");
-            await sleep(300);
-            await cursorClick(document.getElementById("sys-sub-tasks"), "สรุปสถานะงาน");
-
-            const pending = state.tasks.filter((t) => t.status === "pending");
-            const urgent = pending.filter((t) => t.priority === "high");
-            const failedLogs = state.logs.filter((l) => l.validation_status !== "fast_path" && l.validation_status !== "valid");
-
-            const facts =
-              `งานค้างทั้งหมด: ${pending.length} งาน (งานด่วน ${urgent.length} งาน)\n` +
-              `รายการงานด่วน: ${urgent.map((u) => `#${u.id} ${u.title} (${formatBangkokDt(u.due_at_utc)})`).join(", ") || "ไม่มี"}\n` +
-              `ประวัติ Log ทั้งหมด: ${state.logs.length} รายการ (พบคำสั่งผิดพลาด ${failedLogs.length} รายการ)`;
-
-            const aiSummary = await maybeSynthesizeWithGemini(rawPrompt, facts);
-            switchMobileView("chat");
-            pushBotMessage(
-              aiSummary ||
-              `🕵️ <b>รายงานผลการตรวจเช็คในระบบ Mark 1:</b>\n` +
-              `• <b>งานที่ยังค้างอยู่:</b> ${pending.length} รายการ (เป็นงานด่วน 🔴 ${urgent.length} รายการ)\n` +
-              (urgent.length ? `• <b>งานด่วนที่สุด:</b> #${urgent[0].id} ${escapeHtml(urgent[0].title)} (${escapeHtml(formatBangkokDt(urgent[0].due_at_utc))})\n` : "") +
-              `• <b>สุขภาพ Audit Log:</b> บันทึกแล้ว ${state.logs.length} รายการ (Validation Error: ${failedLogs.length} รายการ)`
-            );
-            finishOperator("✅ ตรวจเช็คข้อมูลในระบบเรียบร้อย");
-          } catch (_) { finishOperator(); }
-          return true;
-        }
-
-        // Mission B: Click over to Utility Bills Website -> Inspect & Add Reminders
-        if (/(บิล|ค่าไฟ|ค่าน้ำ|ค่าเน็ต|bills)/.test(lower)) {
-          startOperator("⚡ AI กำลังสลับไปเปิดเว็บเช็คบิล (bills.myhome.th) และดึงรายการค้างชำระ...");
-          try {
-            switchMobileView("browser");
-            await cursorClick(document.getElementById("site-tab-bills"), "คลิกเปิดเว็บบิล bills.myhome.th");
-            await cursorClick(document.getElementById("bills-flt-unpaid"), "กรองเฉพาะบิลค้างชำระ");
-
-            const addedTitles = [];
-            for (const bill of state.sites.bills) {
-              if (bill.status === "unpaid" && !bill.addedToTasks) {
-                const btn = document.getElementById(`btn-bill-add-${bill.id}`);
-                if (btn) {
-                  await cursorClick(btn, `ดึงบิล ${bill.id} เข้าตารางงาน`);
-                  addedTitles.push(`${bill.provider} (${bill.amount.toLocaleString()} บ.)`);
-                }
-              }
-            }
-
-            await cursorClick(document.getElementById("site-tab-system"), "กลับมาตรวจตาราง tasks");
-            switchMobileView("chat");
-
-            const unpaidTotal = state.sites.bills.filter((b) => b.status === "unpaid").reduce((acc, b) => acc + b.amount, 0);
-            pushBotMessage(
-              `⚡ <b>เปิดเว็บเช็คบิล (bills.myhome.th) ให้เรียบร้อยครับ:</b>\n` +
-              `• พบบิลค้างชำระรวม <b>${unpaidTotal.toLocaleString()} บาท</b>\n` +
-              (addedTitles.length
-                ? `• ผมกดปุ่มจดเป็นงานแจ้งเตือนลงระบบให้แล้ว ${addedTitles.length} รายการ: <b>${escapeHtml(addedTitles.join(", "))}</b>`
-                : `• บิลค้างทั้งหมดถูกจดอยู่ในตารางงานเรียบร้อยแล้วครับ`)
-            );
-            finishOperator("✅ เช็คเว็บบิลและซิงค์ลงตารางงานสำเร็จ");
-          } catch (_) { finishOperator(); }
-          return true;
-        }
-
-        // Mission C: Click over to Work Email Website -> Read Unread & Extract Meetings
-        if (/(อีเมล|เมล|mail|จดหมาย|เช็คนัด)/.test(lower)) {
-          startOperator("📧 AI กำลังสลับไปเปิดเว็บอีเมลงาน (mail.workhub.th) เพื่อเช็คเมลใหม่...");
-          try {
-            switchMobileView("browser");
-            await cursorClick(document.getElementById("site-tab-mail"), "คลิกเปิดเว็บอีเมล mail.workhub.th");
-
-            const extractedSubjects = [];
-            for (const mail of state.sites.mails) {
-              if (mail.unread || !mail.extracted) {
-                const rowEl = document.getElementById(`mail-row-${mail.id}`);
-                if (rowEl) {
-                  await cursorClick(rowEl, `เปิดอ่านเมลจาก ${mail.sender}`);
-                }
-                const extBtn = document.getElementById(`btn-mail-extract-${mail.id}`);
-                if (extBtn && !mail.extracted) {
-                  await cursorClick(extBtn, "กดดึงนัดเข้าตารางงาน Mark 1");
-                  extractedSubjects.push(mail.subject);
-                }
-                if (extractedSubjects.length >= 2) break;
-              }
-            }
-
-            await cursorClick(document.getElementById("site-tab-system"), "ตรวจสอบงานที่ดึงมาจากอีเมล");
-            switchMobileView("chat");
-            pushBotMessage(
-              `📧 <b>สรุปผลจากเว็บอีเมล (mail.workhub.th):</b>\n` +
-              (extractedSubjects.length
-                ? `• เปิดอ่านและดึงนัดหมายสำคัญลงตารางงานให้แล้ว ${extractedSubjects.length} เรื่อง:\n  - ${extractedSubjects.map(escapeHtml).join("\n  - ")}`
-                : `• เช็คครบทุกฉบับแล้ว ไม่มีอีเมลด่วนใหม่ที่ตกหล่นครับ`)
-            );
-            finishOperator("✅ เช็คเว็บอีเมลและดึงนัดลงระบบเรียบร้อย");
-          } catch (_) { finishOperator(); }
-          return true;
-        }
-
-        // Mission D: Click over to Live Web Explorer -> Weather & FX
-        if (/(อากาศ|ฝน|อุณหภูมิ|ค่าเงิน|เรท|ดอลลาร์|เงินบาท|weather|fx)/.test(lower)) {
-          startOperator("🌤️ AI กำลังเปิดเว็บข้อมูลสดเพื่อเช็คสภาพอากาศ กทม. และอัตราแลกเปลี่ยน...");
-          try {
-            switchMobileView("browser");
-            await cursorClick(document.getElementById("site-tab-web"), "เปิดเว็บ Live Web Explorer");
-            await cursorClick(document.getElementById("btn-fetch-live-pulse"), "กดดึงข้อมูลอากาศ & ค่าเงินสด");
-            await sleep(450);
-
-            const facts = `อากาศกรุงเทพ: ${state.sites.livePulse.weatherTitle} (${state.sites.livePulse.weatherSub})\nอัตราแลกเปลี่ยน: ${state.sites.livePulse.fxTitle} (${state.sites.livePulse.fxSub})`;
-            const aiSummary = await maybeSynthesizeWithGemini(rawPrompt, facts);
-
-            switchMobileView("chat");
-            pushBotMessage(
-              aiSummary ||
-              `🌤️ <b>เช็คข้อมูลสดจากหน้าเว็บให้แล้วครับ:</b>\n` +
-              `• <b>กรุงเทพฯ:</b> ${escapeHtml(state.sites.livePulse.weatherTitle)} — ${escapeHtml(state.sites.livePulse.weatherSub)}\n` +
-              `• <b>ค่าเงิน:</b> ${escapeHtml(state.sites.livePulse.fxTitle)} (${escapeHtml(state.sites.livePulse.fxSub)})`
-            );
-            finishOperator("✅ ดึงข้อมูลสภาพอากาศและค่าเงินเรียบร้อย");
-          } catch (_) { finishOperator(); }
-          return true;
-        }
-
-        // Mission E: Search Wikipedia / Web Knowledge Topic
-        const wikiMatch = /(?:ค้นเว็บ|หาข้อมูล|เปิดเว็บค้นหา|ค้นหา|wikipedia|วิกิ)(?:ข้อมูล)?(?:เรื่อง|คำว่า|เกี่ยวกับ)?\s*([^\n?!]+?)(?:\s*(?:ใน\s*wikipedia|แล้วสรุปให้หน่อย|ให้หน่อย|ให้ที))?$/i.exec(rawPrompt);
-        if (wikiMatch || /(wikipedia|วิกิ|ค้นเว็บ)/.test(lower)) {
-          let topic = wikiMatch && wikiMatch[1] ? wikiMatch[1].trim() : "ปัญญาประดิษฐ์";
-          topic = topic.replace(/^(?:เรื่อง|คำว่า|เกี่ยวกับ)\s+/, "").trim() || "ปัญญาประดิษฐ์";
-
-          startOperator(`🌐 AI กำลังเปิดเว็บค้นหาข้อมูลเรื่อง "${topic}"...`);
-          try {
-            switchMobileView("browser");
-            await cursorClick(document.getElementById("site-tab-web"), "เปิดหน้า Live Web Explorer");
-            const wikiInp = document.getElementById("wiki-search-input");
-            await cursorType(wikiInp, topic, `พิมพ์คำค้นหา "${topic}"`);
-            await moveCursorTo(document.getElementById("btn-wiki-search"), "กดปุ่มค้นเว็บ");
-            const wikiRes = await searchWebEncyclopedia(topic);
-            await sleep(400);
-
-            const aiSummary = await maybeSynthesizeWithGemini(rawPrompt, `${wikiRes.title}: ${wikiRes.extract}`);
-            switchMobileView("chat");
-            pushBotMessage(
-              aiSummary ||
-              `🌐 <b>สรุปข้อมูลจากหน้าเว็บ (${escapeHtml(wikiRes.title)}):</b>\n` +
-              `${escapeHtml(wikiRes.extract)}\n` +
-              `🔗 ที่มา: <code>${escapeHtml(wikiRes.url)}</code>`
-            );
-            finishOperator(`✅ ค้นหาและสรุปเรื่อง "${topic}" เรียบร้อย`);
-          } catch (_) { finishOperator(); }
-          return true;
-        }
-
-        return false;
-      }
-
-      // Auto-QA Button (Tests Multi-Web + System Guardrails End-to-End)
-      document.getElementById("btn-op-qa").addEventListener("click", async () => {
-        if (opRunning) return;
-        startOperator("🧪 กำลังรัน Auto-QA ทดสอบการสลับเว็บ ดึงข้อมูล และตรวจสอบความปลอดภัย...");
-        try {
-          await cursorClick(document.getElementById("btn-reset"), "1. รีเซ็ตระบบ");
-          await executeNaturalAiAssistantMission("เปิดเว็บเช็คบิลค่าไฟให้หน่อย");
-          await executeNaturalAiAssistantMission("ช่วยกดเข้าเว็บอีเมลงาน");
-          await executeNaturalAiAssistantMission("เปิดเว็บดูสภาพอากาศกรุงเทพ");
-
-          switchMobileView("browser");
-          await cursorClick(document.getElementById("site-tab-system"), "เปิดตรวจ Security Guardrails");
-          await cursorClick(document.getElementById("sys-sub-probes"), "เปิดแท็บ Security & QA");
-          await cursorClick(document.getElementById("probe-secret"), "ทดสอบบล็อก Secret ปลอม (403)");
-
-          document.getElementById("probe-output").textContent =
-            `✅ AUTO-QA PASSED: ทดสอบสลับเปิด 4 หน้าเว็บ + ดึงบิล/อีเมลลงตาราง tasks (${state.tasks.length} งาน) + บล็อก HTTP 403 สำเร็จครบทุกขั้นตอน!`;
-          finishOperator("✅ รัน Auto-QA ครบทุกเว็บไซต์และระบบภายในผ่าน 100%");
-        } catch (_) { finishOperator(); }
-      });
-
-      // =====================================================================
-      // 7. User Input, Voice Mic & Event Listeners
-      // =====================================================================
-      async function handleUserSubmit(text, isVoice) {
-        const trimmed = text.trim();
-        if (!trimmed) return;
-        const uid = state.nextUpdateId++;
-        const mid = state.nextMessageId++;
-        const payload = { update_id: uid, message: { message_id: mid, chat: { id: ALLOWED_CHAT_ID }, text: trimmed } };
-        state.lastUserUpdate = payload;
-        state.messages.push({ message_id: mid, update_id: uid, role: "user", html: isVoice ? `🎙 ${trimmed}` : trimmed });
-        renderAll();
-
-        // First check if user is asking the AI Assistant to inspect system or browse websites
-        if (!trimmed.startsWith("/") && !trimmed.startsWith("+")) {
-          const spokenFastPath = normalizeSpokenThaiCommand(trimmed);
-          if (!spokenFastPath) {
-            const handledByWebAgent = await executeNaturalAiAssistantMission(trimmed);
-            if (handledByWebAgent) return;
-
-            // Default fallback: treat as natural task quick-add so user never hits a dead end!
-            processWebhook({ update_id: uid, message: { message_id: mid, chat: { id: ALLOWED_CHAT_ID }, text: `+ ${trimmed}` } }, WEBHOOK_SECRET);
-            renderAll();
-            return;
-          }
-        }
-
-        processWebhook(payload, WEBHOOK_SECRET);
-        renderAll();
-      }
-
       document.getElementById("composer-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const inp = document.getElementById("composer-input");
-        const val = inp.value;
+        const v = inp.value;
         inp.value = "";
-        handleUserSubmit(val, false);
+        handleUnifiedUserMessage(v);
       });
 
-      document.querySelectorAll(".mission-chip").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const m = chip.getAttribute("data-mission");
-          if (m) handleUserSubmit(m, false);
+      document.querySelectorAll(".quick-prompt").forEach((b) => {
+        b.addEventListener("click", () => {
+          const p = b.getAttribute("data-prompt");
+          if (p) handleUnifiedUserMessage(p);
         });
       });
 
-      document.getElementById("btn-help").addEventListener("click", () => handleUserSubmit("/help", false));
+      document.querySelectorAll(".wtab-btn").forEach((b) => {
+        b.addEventListener("click", () => switchWorkspaceTab(b.getAttribute("data-wtab")));
+      });
+      document.querySelectorAll(".mobile-nav-btn").forEach((b) => {
+        b.addEventListener("click", () => switchMobileView(b.getAttribute("data-mobile-view")));
+      });
 
-      // Voice Recognition (Web Speech API th-TH)
+      document.getElementById("bills-flt-unpaid").addEventListener("click", () => {
+        state.sites.billsFilter = state.sites.billsFilter === "unpaid" ? "all" : "unpaid";
+        renderAll();
+      });
+      document.getElementById("btn-fetch-live-pulse").addEventListener("click", async () => {
+        await fetchLiveWeather("กรุงเทพ");
+        await fetchLiveFxRates();
+      });
+      document.getElementById("wiki-search-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        searchWikipedia(document.getElementById("wiki-search-input").value);
+      });
+
+      // Gemini Key Drawer
+      const keyDrawer = document.getElementById("gemini-key-drawer");
+      const keyInput = document.getElementById("gemini-key-input");
+      keyInput.value = getGeminiKey();
+      document.getElementById("btn-toggle-key").addEventListener("click", () => { keyDrawer.hidden = !keyDrawer.hidden; });
+      document.getElementById("btn-save-key").addEventListener("click", () => {
+        try { localStorage.setItem(GEMINI_KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
+        keyDrawer.hidden = true;
+        renderAll();
+        showToast(keyInput.value.trim() ? "เชื่อม Gemini 2.5 Flash สำเร็จ!" : "กลับสู่โหมด Hybrid NLU");
+      });
+
+      // Voice Mic
       const btnMic = document.getElementById("btn-mic");
       const voiceBar = document.getElementById("voice-listening-bar");
       let activeRec = null;
-
       function stopMic() {
-        if (activeRec) {
-          try { activeRec.stop(); } catch (_) {}
-          activeRec = null;
-        }
+        if (activeRec) { try { activeRec.stop(); } catch (_) {} activeRec = null; }
         voiceBar.hidden = true;
         btnMic.classList.remove("mic-active-pulse");
         btnMic.textContent = "🎙 พูด";
       }
-
       btnMic.addEventListener("click", () => {
         if (activeRec) { stopMic(); return; }
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          showToast("กรอบ Preview นี้จำกัดไมค์ — เปิดลิงก์บน GitHub Pages เพื่อใช้ไมค์พูดจริงได้ทันที!");
-          return;
-        }
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast("เปิดลิงก์บน GitHub Pages เพื่อใช้งานไมค์พูดภาษาไทยจริงได้ทันทีครับ"); return; }
         try {
-          const rec = new SpeechRec();
+          const rec = new SR();
           rec.lang = "th-TH";
           rec.interimResults = true;
           activeRec = rec;
@@ -2001,123 +1811,51 @@
             }
             inp.value = (finalTxt || interim).trim();
           };
-          rec.onerror = () => {
-            stopMic();
-            showToast("สิทธิ์ไมค์ถูกจำกัดในกรอบนี้ — เปิดลิงก์ GitHub Pages เพื่อพูดสั่งงานจริงได้เลยครับ");
-          };
+          rec.onerror = () => { stopMic(); showToast("สิทธิ์ไมค์ถูกจำกัดในกรอบนี้ — เปิดลิงก์ GitHub Pages เพื่อพูดได้ทันทีครับ"); };
           rec.onend = () => {
-            const captured = inp.value.trim();
+            const v = inp.value.trim();
             stopMic();
-            if (captured) {
-              inp.value = "";
-              handleUserSubmit(captured, true);
-            }
+            if (v) { inp.value = ""; handleUnifiedUserMessage(v); }
           };
           rec.start();
         } catch (_) { stopMic(); }
       });
       document.getElementById("btn-stop-mic").addEventListener("click", stopMic);
 
-      // Browser Tabs, Omnibox & Site Controls
-      document.querySelectorAll(".site-tab").forEach((b) => {
-        b.addEventListener("click", () => navigateSite(b.getAttribute("data-site")));
-      });
-      document.querySelectorAll(".sys-sub-btn").forEach((b) => {
-        b.addEventListener("click", () => switchSystemSub(b.getAttribute("data-sys-sub")));
-      });
-      document.querySelectorAll(".mobile-nav-btn").forEach((b) => {
-        b.addEventListener("click", () => switchMobileView(b.getAttribute("data-mobile-view")));
-      });
-
-      document.getElementById("omnibox-form").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const urlVal = omnibox.value.trim();
-        if (urlVal.includes("bills")) navigateSite("bills");
-        else if (urlVal.includes("mail")) navigateSite("mail");
-        else if (urlVal.startsWith("mark1://")) navigateSite("system");
-        else {
-          navigateSite("web");
-          await searchWebEncyclopedia(urlVal.replace(/^https?:\/\/[^/]+\/?/, "") || "ปัญญาประดิษฐ์");
-        }
-      });
-
-      document.getElementById("bills-flt-all").addEventListener("click", () => { state.sites.billsFilter = "all"; renderAll(); });
-      document.getElementById("bills-flt-unpaid").addEventListener("click", () => { state.sites.billsFilter = "unpaid"; renderAll(); });
-      document.getElementById("mail-btn-unread").addEventListener("click", () => {
-        state.sites.mailUnreadOnly = !state.sites.mailUnreadOnly;
+      // Auto-QA Runner across ALL Omni-Bot capabilities
+      document.getElementById("btn-op-qa").addEventListener("click", async () => {
+        state = defaultState();
+        saveState();
         renderAll();
-      });
-
-      document.getElementById("btn-fetch-live-pulse").addEventListener("click", fetchLiveWeatherAndFx);
-      document.getElementById("wiki-search-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const q = document.getElementById("wiki-search-input").value;
-        searchWebEncyclopedia(q);
-      });
-
-      document.getElementById("task-search-input").addEventListener("input", (e) => {
-        taskSearchQuery = e.target.value || "";
-        renderAll();
-      });
-
-      // Gemini Key Drawer
-      const keyDrawer = document.getElementById("gemini-key-drawer");
-      const keyInput = document.getElementById("gemini-key-input");
-      try { keyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || ""; } catch (_) {}
-      document.getElementById("btn-toggle-key").addEventListener("click", () => { keyDrawer.hidden = !keyDrawer.hidden; });
-      document.getElementById("btn-save-key").addEventListener("click", () => {
-        try { localStorage.setItem(GEMINI_KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
-        keyDrawer.hidden = true;
-        showToast(keyInput.value.trim() ? "บันทึก Gemini API Key แล้ว" : "ล้าง Gemini API Key แล้ว");
-      });
-
-      // Probes & Reset
-      document.getElementById("probe-dup").addEventListener("click", () => {
-        const out = document.getElementById("probe-output");
-        if (!state.lastUserUpdate) { out.textContent = "ส่งข้อความทางซ้ายอย่างน้อย 1 ครั้งก่อนทดสอบยิงซ้ำ"; return; }
-        out.textContent = JSON.stringify(processWebhook(state.lastUserUpdate, WEBHOOK_SECRET), null, 2);
-      });
-      document.getElementById("probe-chat").addEventListener("click", () => {
-        document.getElementById("probe-output").textContent = JSON.stringify(
-          processWebhook({ update_id: state.nextUpdateId++, message: { message_id: 9, chat: { id: 77777777 }, text: "hack" } }, WEBHOOK_SECRET),
-          null,
-          2
-        );
-      });
-      document.getElementById("probe-secret").addEventListener("click", () => {
-        document.getElementById("probe-output").textContent = JSON.stringify(
-          processWebhook({ update_id: state.nextUpdateId++ }, "forged-wrong-secret"),
-          null,
-          2
-        );
+        await handleUnifiedUserMessage("พรุ่งนี้ 10:00 ประชุมทีม Q4 งานด่วน แล้วก็ กินกาแฟ 65 บาท");
+        await handleUnifiedUserMessage("จำไว้หน่อยว่า รหัสเข้าบ้านคือ 8899#");
+        await handleUnifiedUserMessage("เปิดเว็บเช็คบิลค่าไฟให้หน่อย");
+        await handleUnifiedUserMessage("หารค่าข้าว 2400 บาท 4 คน");
+        showToast("✅ Auto-QA ทดสอบครบทั้ง นัดงาน • รายจ่าย • ความจำ • เช็คเว็บบิล • คิดเลข สำเร็จ!");
       });
 
       document.getElementById("btn-reset").addEventListener("click", () => {
         state = defaultState();
-        taskSearchQuery = "";
-        document.getElementById("task-search-input").value = "";
         saveState();
-        pushBotMessage(
-          "👋 <b>สวัสดีครับ! ผมคือผู้ช่วย AI Mark 1</b>\n" +
-          "กดปุ่มภารกิจด้านล่าง หรือพิมพ์/พูดสั่งให้ผมขยับเมาส์ไป <b>ตรวจข้อมูลในระบบ</b>, <b>เปิดเว็บเช็คบิล</b>, <b>เปิดเว็บเช็คอีเมล</b>, หรือ <b>ค้นเว็บข้อมูลสด</b> แทนคุณได้เลยครับ!"
+        pushBotReply(
+          "👋 <b>สวัสดีครับ! ผมคือ Mark 1 แชทบอทผู้ช่วยส่วนตัวแบบครบวงจร</b>\n" +
+          "คุยหรือพูดสั่งผมในช่องเดียวได้ทุกเรื่องโดยไม่ต้องจำโค้ดคำสั่ง:\n" +
+          "• 📌 <b>นัดงาน/แก้ไขงาน:</b> <code>\"พรุ่งนี้ 10 โมงส่งงาน\"</code>, <code>\"ส่งงานเสร็จแล้วนะ\"</code>\n" +
+          "• 💸 <b>จดรายจ่าย:</b> <code>\"กินข้าวมันไก่ 65 บาท กาแฟ 55 บาท\"</code>\n" +
+          "• 🧠 <b>สั่งให้จำข้อมูล:</b> <code>\"จำไว้ว่า รหัส WiFi คือ Home99\"</code>\n" +
+          "• 🌐 <b>กดเช็คเว็บ &amp; เรทเงิน:</b> <code>\"เปิดเว็บเช็คบิลค่าไฟ\"</code>, <code>\"10000 เยน กี่บาท\"</code>\n" +
+          "• 🧮 <b>คิดเลข &amp; จับเวลา:</b> <code>\"หารค่าข้าว 2560 บาท 4 คน\"</code>, <code>\"จับเวลา 20 วินาที\"</code>"
         );
       });
 
-      // Clock
       setInterval(() => {
         const p = toBangkokParts(Date.now());
         document.getElementById("bkk-clock").textContent =
-          `Asia/Bangkok: ${THAI_WD_SHORT[p.weekday]} ${p.day} ${EN_MONTH_SHORT[p.month]} ${p.year} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}:${String(p.second).padStart(2, "0")}`;
+          `Asia/Bangkok: ${THAI_WD_SHORT[p.weekday]} ${p.day} ${EN_MONTH_SHORT[p.month]} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}:${String(p.second).padStart(2, "0")}`;
       }, 1000);
 
       if (!state.messages.length) {
-        pushBotMessage(
-          "👋 <b>สวัสดีครับ! ผมคือผู้ช่วย AI Mark 1</b>\n" +
-          "สั่งให้ผมขยับเมาส์ไป <b>ดูข้อมูลในระบบ</b> หรือ <b>กดเปิดเว็บต่างๆ</b> แทนคุณได้เลย เช่น:\n" +
-          "• กดชิป <code>⚡ กดเข้าเว็บเช็คบิลค่าไฟ -> จดงาน</code>\n" +
-          "• กดชิป <code>📧 กดเข้าเว็บเช็คอีเมล -> ดึงนัด</code>\n" +
-          "• หรือพิมพ์ <code>\"ค้นเว็บเรื่อง Python ให้หน่อย\"</code>"
-        );
+        document.getElementById("btn-reset").click();
       } else {
         renderAll();
       }

@@ -131,10 +131,12 @@ class FastPathService:
         repo: TaskRepositoryProtocol,
         telegram: TelegramClientProtocol,
         tz: ZoneInfo,
+        ai_parser: Optional[Any] = None,
     ) -> None:
         self._repo = repo
         self._telegram = telegram
         self._tz = tz
+        self._ai_parser = ai_parser
 
     async def process_update(self, update: TelegramUpdate, now_utc: datetime) -> dict[str, Any]:
         started = time_mod.perf_counter()
@@ -184,23 +186,32 @@ class FastPathService:
             return await self._cmd_add(chat_id, arg_text, log_id, now_utc, started)
 
         if not raw_text.startswith("/"):
+            from app.services.gemini_parser import parse_natural_thai_locally
+            from app.services.omni_executor import execute_assistant_envelope
+
+            if self._ai_parser is not None:
+                envelope = await self._ai_parser.parse(raw_text, now_utc=now_utc, tz=self._tz)
+            else:
+                envelope = parse_natural_thai_locally(raw_text, now_utc=now_utc, tz=self._tz)
+
+            exec_result = await execute_assistant_envelope(
+                envelope,
+                chat_id=chat_id,
+                log_id=log_id,
+                now_utc=now_utc,
+                tz=self._tz,
+                repo=self._repo,
+                telegram=self._telegram,
+            )
             latency_ms = int((time_mod.perf_counter() - started) * 1000)
             await self._repo.update_inbox_log_result(
                 log_id,
-                parsed_intent="STEP1_PLAIN_TEXT_DEFERRED",
-                parsed_payload={"note": "Awaiting Step 2 Gemini parser"},
-                validation_status="fast_path",
+                parsed_intent=str(exec_result["intent"]),
+                parsed_payload=envelope.model_dump(),
+                validation_status="valid",
                 latency_ms=latency_ms,
             )
-            await self._telegram.send_message(
-                chat_id,
-                (
-                    "ℹ️ <b>โหมด Step 1 (Deterministic Fast-Path)</b>\n"
-                    "เติม <code>+ </code> หรือ <code>/add </code> นำหน้าเพื่อบันทึกงานทันที เช่น:\n"
-                    f"<code>+ {escape_html(raw_text)}</code>"
-                ),
-            )
-            return {"status": "ok", "intent": "STEP1_PLAIN_TEXT_DEFERRED"}
+            return exec_result
 
         # Split `/command@botname args`
         parts = raw_text.split(maxsplit=1)
