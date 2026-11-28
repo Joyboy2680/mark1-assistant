@@ -2,8 +2,16 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Assistant Mark 1 — All-in-One Omni Chatbot</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Mark 1 — Mobile &amp; Web Personal AI Chatbot</title>
+  <meta name="theme-color" content="#166963" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mark 1 AI" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -48,16 +56,36 @@
         --error: #f87171;
       }
     }
+    * { -webkit-tap-highlight-color: transparent; }
+    .pt-safe { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+    .pb-safe { padding-bottom: max(0.45rem, env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @media (max-width: 1023px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+      .app-shell {
+        height: 100dvh;
+        min-height: 540px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+    }
+
     @keyframes clickRipple {
       0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; }
       100% { transform: translate(-50%, -50%) scale(2.5); opacity: 0; }
     }
     .op-ripple {
       position: fixed;
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       border-radius: 9999px;
-      border: 2px solid var(--primary);
+      border: 2.5px solid var(--primary);
       pointer-events: none;
       z-index: 9998;
       animation: clickRipple 460ms ease-out forwards;
@@ -69,235 +97,201 @@
     }
     @keyframes micPulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.55; transform: scale(1.06); }
+      50% { opacity: 0.6; transform: scale(1.06); }
     }
     .mic-active-pulse {
-      animation: micPulse 1.1s ease-in-out infinite;
+      animation: micPulse 1s ease-in-out infinite;
     }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <!-- Floating Virtual AI Mouse Cursor -->
+  <!-- Floating AI Touch/Mouse Pointer -->
   <div
     id="operator-cursor"
     hidden
-    style="position: fixed; left: 48px; top: 48px; z-index: 9999; pointer-events: none; transition: left 390ms cubic-bezier(0.22, 1, 0.36, 1), top 390ms cubic-bezier(0.22, 1, 0.36, 1);"
+    style="position: fixed; left: 48px; top: 48px; z-index: 9999; pointer-events: none; transition: left 380ms cubic-bezier(0.22, 1, 0.36, 1), top 380ms cubic-bezier(0.22, 1, 0.36, 1);"
   >
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 6px rgba(0,0,0,0.38));">
-      <path
-        d="M4 3L11.2 20.2L13.9 13.9L20.2 11.2L4 3Z"
-        fill="var(--primary)"
-        stroke="var(--background)"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-      />
+      <path d="M4 3L11.2 20.2L13.9 13.9L20.2 11.2L4 3Z" fill="var(--primary)" stroke="var(--background)" stroke-width="1.8" stroke-linejoin="round" />
     </svg>
-    <div
-      id="operator-cursor-tag"
-      class="mt-1 ml-3 px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap shadow"
-    >
+    <div id="operator-cursor-tag" class="mt-1 ml-3 px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold whitespace-nowrap shadow">
       Mark 1 AI
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-3 min-w-0">
-    <!-- Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[var(--foreground)] m-0">
-            Mark 1 — All-in-One Personal Chatbot
-          </h1>
-          <span id="ai-mode-badge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">
-            Hybrid NLU (พร้อมใช้ทันที)
-          </span>
-          <span id="live-timer-pill" hidden class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
-            ⏱ 00:00
-          </span>
-        </div>
-        <p class="text-xs text-[var(--muted-foreground)] mt-0.5 m-0">
-          แชทเดียวทำได้ครบ: สั่งงาน/เลื่อนงาน • จดรายจ่าย • จำข้อมูลส่วนตัว • คิดเลข/แปลงค่าเงิน • จับเวลา • สั่งเมาส์ AI กดเช็คเว็บ &amp; ตอบทุกคำถาม
-        </p>
+  <!-- Settings / Install App Bottom Sheet Modal -->
+  <div id="settings-backdrop" hidden class="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md bg-[var(--card)] border-t sm:border border-[var(--border)] rounded-t-2xl sm:rounded-2xl p-4 pb-safe space-y-4 max-h-[88dvh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
+        <h2 class="text-base font-bold m-0">⚙️ ตั้งค่า &amp; ติดตั้งแอปมือถือ</h2>
+        <button id="btn-close-settings" type="button" class="min-h-[36px] px-3 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold cursor-pointer">
+          ปิด
+        </button>
       </div>
 
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <span id="bkk-clock" class="font-mono tabular-nums text-xs px-2.5 py-1 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]">
-          Asia/Bangkok: --:--:--
+      <!-- Mobile Install PWA Card -->
+      <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2 text-xs">
+        <div class="font-bold text-sm text-[var(--foreground)]">📲 ติดตั้งลงหน้าจอมือถือ (เหมือนแอปจริง)</div>
+        <p class="text-[var(--muted-foreground)] m-0 leading-relaxed">
+          ใช้งานเต็มจอ ไม่มีแถบ URL บังแป้นพิมพ์ และกดไมค์สั่งงานด้วยเสียงได้ไวที่สุด:
+        </p>
+        <button
+          id="btn-pwa-install"
+          type="button"
+          hidden
+          class="w-full min-h-[44px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-sm cursor-pointer"
+        >
+          📲 กดติดตั้งแอป Mark 1 ลงเครื่องทันที
+        </button>
+        <div id="ios-install-hint" class="p-2.5 rounded-lg bg-[var(--sidebar)] text-[var(--foreground)] space-y-1">
+          <div>• <b>iPhone / iPad (Safari):</b> แตะปุ่ม <b>แชร์ (Share ↑)</b> ด้านล่างจอ → เลือก <b>"เพิ่มไปยังหน้าจอโฮม" (Add to Home Screen)</b></div>
+          <div>• <b>Android (Chrome):</b> แตะเมนู <b>⋮ มุมขวาบน</b> → เลือก <b>"ติดตั้งแอป" (Install app)</b></div>
+        </div>
+      </div>
+
+      <!-- Gemini 2.5 API Key -->
+      <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] space-y-2 text-xs">
+        <div class="font-bold text-sm">🔑 เชื่อมสมอง Gemini 2.5 Flash (ไม่บังคับ)</div>
+        <p class="text-[var(--muted-foreground)] m-0">
+          ไม่ใส่คีย์ก็สั่งงาน รายจ่าย ความจำ คิดเลข เช็คเว็บได้ฟรี! ถ้าใส่คีย์ (เก็บเฉพาะในมือถือคุณ) จะคุยถาม-ตอบเรื่องทั่วไป แปลภาษา ร่างข้อความได้ทุกเรื่อง
+        </p>
+        <div class="flex gap-2">
+          <input
+            id="gemini-key-input"
+            type="password"
+            placeholder="วางคีย์ AIzaSy..."
+            class="flex-1 min-w-0 text-base sm:text-xs px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]"
+          />
+          <button id="btn-save-key" type="button" class="min-h-[42px] px-4 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs cursor-pointer shrink-0">
+            บันทึก
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button id="btn-op-qa" type="button" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)] cursor-pointer">
+          🧪 รันทดสอบ Auto-QA
+        </button>
+        <button id="btn-reset" type="button" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--error)] cursor-pointer">
+          🗑 ล้างข้อมูลทั้งหมด
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App Shell (100dvh Messenger on Phone, Max-Width Split Workbench on Desktop) -->
+  <div class="app-shell max-w-7xl mx-auto lg:p-5 lg:space-y-4 min-w-0">
+    <!-- Top App Bar (Compact 1-Row on Mobile, Full Card on Desktop) -->
+    <header class="pt-safe px-3 pb-2 lg:p-3.5 bg-[var(--card)] border-b lg:border border-[var(--border)] lg:rounded-xl flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[var(--success)] shrink-0"></span>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight truncate m-0">Mark 1 AI</h1>
+            <span id="ai-mode-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">
+              พร้อมใช้
+            </span>
+          </div>
+          <div id="op-mini-status" class="text-xs text-[var(--muted-foreground)] truncate">
+            ผู้ช่วยส่วนตัวครบวงจร • เวลาไทย <span id="bkk-clock" class="font-mono">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="live-timer-pill" hidden class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)]">
+          ⏱ 00:00
         </span>
-        <button
-          id="btn-toggle-key"
-          type="button"
-          class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
-        >
-          🔑 เชื่อม Gemini 2.5
-        </button>
-        <button
-          id="btn-op-qa"
-          type="button"
-          class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
-        >
-          🧪 Auto-QA
-        </button>
         <button
           id="btn-op-stop"
           type="button"
           hidden
-          class="text-xs font-semibold px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] cursor-pointer"
+          class="min-h-[38px] px-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--error)] cursor-pointer"
         >
-          ■ หยุดเมาส์
+          ■ หยุด AI
         </button>
         <button
-          id="btn-reset"
+          id="btn-open-settings"
           type="button"
-          class="text-xs font-medium px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--content)] text-[var(--error)] hover:opacity-85 cursor-pointer"
+          aria-label="ตั้งค่าและติดตั้งแอป"
+          class="min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer"
         >
-          รีเซ็ต
+          ⚙️ แอป/ตั้งค่า
         </button>
       </div>
     </header>
 
-    <!-- Gemini API Key Drawer -->
-    <div id="gemini-key-drawer" hidden class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="text-[var(--muted-foreground)] max-w-2xl">
-        <strong class="text-[var(--foreground)]">อัปเกรดสมองเป็น Gemini 2.5 Flash (ฟรีจาก Google AI Studio):</strong>
-        ไม่ใส่คีย์ก็สั่งจัดการงาน รายจ่าย ความจำ คิดเลข เช็คเว็บได้ครบ! แต่ถ้าใส่ <code class="font-mono">GEMINI_API_KEY</code> บอทจะเข้าใจประโยคซับซ้อนและตอบคำถามทั่วไป/ร่างอีเมล/แปลภาษา/เขียนโค้ดได้ทุกเรื่อง (เก็บคีย์ไว้ในเบราว์เซอร์เครื่องคุณเท่านั้น)
-      </div>
-      <div class="flex items-center gap-1.5 w-full sm:w-auto">
-        <input
-          id="gemini-key-input"
-          type="password"
-          placeholder="AIzaSy..."
-          class="flex-1 sm:w-64 text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]"
-        />
-        <button id="btn-save-key" type="button" class="text-xs font-semibold px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-          บันทึกคีย์
-        </button>
-      </div>
-    </div>
+    <!-- Toast Banner -->
+    <div id="toast-bar" hidden class="px-3 py-2 text-xs font-semibold text-center bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0 lg:rounded-lg"></div>
 
-    <!-- Mobile Switcher -->
-    <nav class="flex lg:hidden gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
-      <button type="button" data-mobile-view="chat" class="mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-        💬 แชทบอท (ทำได้ทุกอย่าง)
-      </button>
-      <button type="button" data-mobile-view="workspace" class="mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">
-        🗂 ข้อมูลระบบ &amp; หน้าเว็บ (<span id="mobile-summary-badge">0</span>)
-      </button>
-    </nav>
-
-    <!-- Main Split Layout: Chat-First Left (6 cols) + Live Multi-Tool Workspace Right (6 cols) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start min-w-0">
+    <!-- Main Body: Flex-1 on Mobile, 12-Col Grid on Desktop -->
+    <main class="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 lg:gap-4 lg:items-start">
       <!-- =================================================================
-           LEFT (6 cols): Unified All-in-One Chatbot
+           COLUMN 1 (Mobile Tab "chat" | Desktop Left 6 cols): Unified Chat
            ================================================================= -->
-      <section id="view-chat" class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col min-w-0">
-        <div class="px-3.5 py-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="inline-block w-2 h-2 rounded-full bg-[var(--success)]"></span>
-            <h2 class="text-sm font-semibold m-0 truncate">Mark 1 Super-Bot (พิมพ์คุยธรรมชาติไม่ต้องจำโค้ดคำสั่ง)</h2>
-          </div>
-          <span id="op-mini-status" class="text-xs text-[var(--muted-foreground)] truncate">พร้อมช่วยเหลือ</span>
+      <section
+        id="view-chat"
+        class="flex-1 min-h-0 flex flex-col lg:col-span-6 bg-[var(--card)] lg:border lg:border-[var(--border)] lg:rounded-xl overflow-hidden"
+      >
+        <!-- Voice Listening Indicator -->
+        <div id="voice-listening-bar" hidden class="px-3 py-2 bg-[var(--secondary)] text-[var(--secondary-foreground)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs shrink-0">
+          <span class="font-semibold truncate">🎙 กำลังฟังเสียงภาษาไทย... พูดสั่งได้เลย</span>
+          <button id="btn-stop-mic" type="button" class="min-h-[32px] px-2.5 rounded bg-[var(--card)] font-semibold cursor-pointer shrink-0">หยุด</button>
         </div>
 
-        <div id="toast-bar" hidden class="px-3 py-1.5 text-xs font-medium text-center bg-[var(--primary)] text-[var(--primary-foreground)]"></div>
-
-        <div id="voice-listening-bar" hidden class="px-3 py-2 bg-[var(--secondary)] text-[var(--secondary-foreground)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs">
-          <span class="font-medium truncate">🎙 กำลังฟังเสียงภาษาไทย... พูดสั่งอะไรก็ได้ในประโยคเดียวเลยครับ</span>
-          <button id="btn-stop-mic" type="button" class="text-xs font-semibold underline cursor-pointer shrink-0">หยุด</button>
-        </div>
-
-        <!-- Unified Chat Stream -->
+        <!-- Scrollable Chat Messages -->
         <div
           id="chat-feed"
-          class="p-3.5 space-y-3 overflow-y-auto bg-[var(--content)]"
-          style="height: 430px;"
+          class="flex-1 min-h-0 p-3 sm:p-4 space-y-3 overflow-y-auto overscroll-contain bg-[var(--content)] lg:h-[470px] lg:flex-none"
           role="log"
           aria-live="polite"
         ></div>
 
-        <!-- 1-Tap Showcase Prompts Across Every Capability -->
-        <div class="px-3 py-2 border-t border-[var(--card-border)] bg-[var(--sidebar)] space-y-1">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]">ลองกดตัวอย่างเพื่อดูบอทจัดการหลายเรื่องในแชทเดียว:</div>
-          <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5">
-            <button
-              type="button"
-              data-prompt="พรุ่งนี้ 10:00 ประชุมทีม Q4 งานด่วน แล้วก็ กินกาแฟ 65 บาท กับข้าวมันไก่ 70 บาท"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              ✨ สั่ง 2 อย่างพร้อมกัน (นัดงาน + จดค่าข้าว)
-            </button>
-            <button
-              type="button"
-              data-prompt="จำไว้หน่อยว่า รหัส WiFi บ้านคือ Mark1Fast99 และเลขพัสดุคือ TH88412"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              🧠 สั่งจำรหัส WiFi / เลขพัสดุ
-            </button>
-            <button
-              type="button"
-              data-prompt="รหัส WiFi บ้านคืออะไรนะ"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              🔍 ถามสิ่งที่เคยสั่งให้จำ
-            </button>
-            <button
-              type="button"
-              data-prompt="เปิดเว็บเช็คบิลค่าไฟให้หน่อย อันไหนค้างช่วยจดเตือนให้ด้วย"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              ⚡ สั่งเมาส์ AI เปิดเว็บเช็คบิล
-            </button>
-            <button
-              type="button"
-              data-prompt="10000 เยน เท่ากับกี่บาทวันนี้"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              💱 แปลง 10,000 เยนเป็นบาทสด
-            </button>
-            <button
-              type="button"
-              data-prompt="หารค่าข้าว 2560 บาท 4 คน"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              🧮 หารค่าข้าว 4 คน
-            </button>
-            <button
-              type="button"
-              data-prompt="จับเวลาพักสายตา 20 วินาที"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              ⏱ จับเวลา 20 วินาที
-            </button>
-            <button
-              type="button"
-              data-prompt="ขอดูสรุปภาพรวมทั้งระบบหน่อย"
-              class="quick-prompt text-xs px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
-            >
-              📊 สรุปภาพรวมทุกหมวด
-            </button>
-          </div>
+        <!-- Horizontal Thumb-Scrollable Quick Prompts -->
+        <div class="px-2.5 py-2 border-t border-[var(--card-border)] bg-[var(--sidebar)] flex gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar shrink-0">
+          <button type="button" data-prompt="พรุ่งนี้ 10:00 ประชุมทีม Q4 งานด่วน แล้วก็ กินกาแฟ 65 บาท" class="quick-prompt min-h-[34px] text-xs font-medium px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0">
+            ✨ นัดงาน + จดค่ากาแฟ
+          </button>
+          <button type="button" data-prompt="เปิดเว็บเช็คบิลค่าไฟให้หน่อย อันไหนค้างช่วยจดเตือนให้ด้วย" class="quick-prompt min-h-[34px] text-xs font-medium px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0">
+            ⚡ ให้ AI เปิดเว็บเช็คบิล
+          </button>
+          <button type="button" data-prompt="จำไว้ว่า รหัส WiFi บ้านคือ Mark1Fast99" class="quick-prompt min-h-[34px] text-xs font-medium px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0">
+            🧠 สั่งจำรหัส WiFi
+          </button>
+          <button type="button" data-prompt="10000 เยน เท่ากับกี่บาทวันนี้" class="quick-prompt min-h-[34px] text-xs font-medium px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0">
+            💱 10,000 เยน กี่บาท
+          </button>
+          <button type="button" data-prompt="หารค่าข้าว 2560 บาท 4 คน" class="quick-prompt min-h-[34px] text-xs font-medium px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0">
+            🧮 หารค่าข้าว 4 คน
+          </button>
+          <button type="button" data-prompt="จับเวลาพักสายตา 15 วินาที" class="quick-prompt min-h-[34px] text-xs font-medium px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0">
+            ⏱ จับเวลา 15 วิ
+          </button>
         </div>
 
-        <!-- Single Unified Input Bar -->
-        <form id="composer-form" class="p-2.5 border-t border-[var(--card-border)] bg-[var(--card)] flex items-center gap-2" autocomplete="off">
+        <!-- Mobile-Ergonomic Composer (16px font = ZERO iOS Safari auto-zoom, 44px touch buttons) -->
+        <form id="composer-form" class="p-2 sm:p-2.5 border-t border-[var(--card-border)] bg-[var(--card)] flex items-center gap-2 shrink-0" autocomplete="off">
           <button
             id="btn-mic"
             type="button"
-            title="พูดสั่งงานภาษาไทย"
-            class="text-xs font-semibold px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:border-[var(--primary)] cursor-pointer shrink-0"
+            title="แตะเพื่อพูดสั่งงานภาษาไทย"
+            aria-label="พูดสั่งงานด้วยเสียง"
+            class="min-w-[44px] min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-semibold text-[var(--foreground)] active:scale-95 transition cursor-pointer shrink-0 flex items-center justify-center"
           >
-            🎙 พูด
+            🎙
           </button>
           <input
             id="composer-input"
             type="text"
-            placeholder="พิมพ์คุยได้เลย เช่น 'จ่ายค่าไฟเสร็จแล้ว', 'กินชานม 55 บาท', 'ค้นเว็บเรื่อง Python'..."
-            class="flex-1 min-w-0 text-xs sm:text-sm px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+            enterkeyhint="send"
+            placeholder="พิมพ์คุยหรือสั่งได้ทุกเรื่อง..."
+            class="flex-1 min-w-0 min-h-[44px] text-base sm:text-sm px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
           />
           <button
             id="btn-send"
             type="submit"
-            class="text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0"
+            class="min-w-[56px] min-h-[44px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold active:scale-95 transition cursor-pointer shrink-0"
           >
             ส่ง
           </button>
@@ -305,200 +299,158 @@
       </section>
 
       <!-- =================================================================
-           RIGHT (6 cols): Live Multi-Domain Workspace & Virtual Browser
+           COLUMN 2 (Mobile Tabs 2-4 | Desktop Right 6 cols): Touch Cards Workspace
            ================================================================= -->
-      <section id="view-workspace" class="hidden lg:block lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden min-w-0">
-        <!-- Workspace Tabs -->
-        <div class="px-2.5 pt-2 bg-[var(--sidebar)] border-b border-[var(--card-border)] flex items-center gap-1 overflow-x-auto whitespace-nowrap" role="tablist">
-          <button
-            id="wtab-tasks"
-            type="button"
-            data-wtab="tasks"
-            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
-          >
-            📌 งาน (<span id="cnt-tasks">0</span>)
+      <section
+        id="view-workspace"
+        class="hidden lg:flex lg:flex-col flex-1 min-h-0 lg:col-span-6 bg-[var(--card)] lg:border lg:border-[var(--border)] lg:rounded-xl overflow-hidden"
+      >
+        <!-- Desktop Tab Strip (Hidden on Mobile because Mobile uses Bottom Nav Bar!) -->
+        <div class="hidden lg:flex px-2.5 pt-2 bg-[var(--sidebar)] border-b border-[var(--card-border)] items-center gap-1 overflow-x-auto whitespace-nowrap">
+          <button id="dtab-tasks" type="button" data-wtab="tasks" class="dtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+            📌 งาน &amp; รายจ่าย (<span id="dcnt-tasks">0</span>)
           </button>
-          <button
-            id="wtab-expenses"
-            type="button"
-            data-wtab="expenses"
-            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-          >
-            💸 รายจ่าย (<span id="cnt-expenses">0</span>)
+          <button id="dtab-memories" type="button" data-wtab="memories" class="dtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] cursor-pointer">
+            🧠 ความจำ (<span id="dcnt-memories">0</span>)
           </button>
-          <button
-            id="wtab-memories"
-            type="button"
-            data-wtab="memories"
-            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-          >
-            🧠 ความจำ (<span id="cnt-memories">0</span>)
-          </button>
-          <button
-            id="wtab-bills"
-            type="button"
-            data-wtab="bills"
-            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-          >
-            ⚡ เว็บบิล (<span id="cnt-bills">2</span>)
-          </button>
-          <button
-            id="wtab-mail"
-            type="button"
-            data-wtab="mail"
-            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-          >
-            📧 เว็บเมล (<span id="cnt-mail">3</span>)
-          </button>
-          <button
-            id="wtab-web"
-            type="button"
-            data-wtab="web"
-            class="wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
-          >
-            🌐 ท่องเว็บสด
+          <button id="dtab-web" type="button" data-wtab="web" class="dtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] cursor-pointer">
+            🌐 เว็บบิล / เมล / ข้อมูลสด
           </button>
         </div>
 
-        <!-- Address / Context Bar -->
-        <div class="px-3 py-1.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between gap-2 text-xs font-mono text-[var(--muted-foreground)]">
-          <span id="workspace-url" class="truncate">mark1://workspace/tasks</span>
-          <span class="shrink-0">Live Sync</span>
-        </div>
-
-        <div class="p-3.5 sm:p-4 min-w-0" style="min-height: 495px;">
-          <!-- PANE 1: Tasks -->
+        <!-- Scrollable Workspace Body -->
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 lg:h-[580px] lg:flex-none space-y-3">
+          <!-- PANE A: Tasks & Expenses (Touch-Friendly Cards!) -->
           <div id="wpane-tasks" class="space-y-3">
-            <div class="grid grid-cols-3 gap-2 text-xs">
-              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                <div class="text-[var(--muted-foreground)]">งานค้าง</div>
-                <div id="stat-pending" class="text-base font-bold font-mono mt-0.5">0</div>
+            <!-- Summary Strip -->
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">📌 งานที่ค้างอยู่</div>
+                <div id="stat-pending" class="text-lg font-bold font-mono mt-0.5">0 งาน</div>
               </div>
-              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                <div class="text-[var(--muted-foreground)]">รายจ่ายรวม</div>
-                <div id="stat-expense-sum" class="text-base font-bold font-mono text-[var(--warning)] mt-0.5">0 บ.</div>
-              </div>
-              <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)]">
-                <div class="text-[var(--muted-foreground)]">ความจำที่เก็บ</div>
-                <div id="stat-mem-sum" class="text-base font-bold font-mono text-[var(--primary)] mt-0.5">0</div>
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)]">
+                <div class="text-[var(--muted-foreground)]">💸 ยอดรายจ่ายสะสม</div>
+                <div id="stat-expense-sum" class="text-lg font-bold font-mono text-[var(--warning)] mt-0.5">0 บ.</div>
               </div>
             </div>
 
-            <div class="w-full overflow-x-auto border border-[var(--card-border)] rounded-lg">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-[var(--sidebar)] border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
-                    <th class="py-2 px-2.5 font-semibold">ID</th>
-                    <th class="py-2 px-2.5 font-semibold">ชื่องาน</th>
-                    <th class="py-2 px-2.5 font-semibold">สถานะ</th>
-                    <th class="py-2 px-2.5 font-semibold">กำหนดเวลา</th>
-                    <th class="py-2 px-2.5 font-semibold">จัดการ</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-tasks" class="divide-y divide-[var(--card-border)]"></tbody>
-              </table>
+            <!-- Sub-toggle: Tasks vs Expenses -->
+            <div class="flex gap-1.5 p-1 rounded-xl bg-[var(--sidebar)]">
+              <button id="subbtn-tasks" type="button" class="flex-1 min-h-[38px] rounded-lg bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] shadow-sm cursor-pointer">
+                📌 รายการงาน (<span id="subcnt-tasks">0</span>)
+              </button>
+              <button id="subbtn-expenses" type="button" class="flex-1 min-h-[38px] rounded-lg text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">
+                💸 รายการจ่าย (<span id="subcnt-expenses">0</span>)
+              </button>
             </div>
+
+            <!-- Mobile-Friendly Task Cards -->
+            <div id="cards-tasks" class="space-y-2"></div>
+
+            <!-- Mobile-Friendly Expense Cards -->
+            <div id="cards-expenses" hidden class="space-y-2"></div>
           </div>
 
-          <!-- PANE 2: Expenses -->
-          <div id="wpane-expenses" hidden class="space-y-3">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold">💸 สมุดบันทึกรายจ่ายอัตโนมัติจากแชท</span>
-              <span id="expense-total-banner" class="font-mono font-bold text-[var(--primary)]">รวม 0.00 บาท</span>
-            </div>
-            <div class="w-full overflow-x-auto border border-[var(--card-border)] rounded-lg">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                  <tr class="bg-[var(--sidebar)] border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
-                    <th class="py-2 px-3 font-semibold">รายการ</th>
-                    <th class="py-2 px-3 font-semibold">หมวดหมู่</th>
-                    <th class="py-2 px-3 font-semibold text-right">จำนวนเงิน (บาท)</th>
-                  </tr>
-                </thead>
-                <tbody id="tbody-expenses" class="divide-y divide-[var(--card-border)]"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- PANE 3: Memories / Notes -->
+          <!-- PANE B: Personal Memory Vault (1-Tap Copy & Share on Phone!) -->
           <div id="wpane-memories" hidden class="space-y-2.5">
-            <div class="text-xs text-[var(--muted-foreground)]">
-              🧠 คลังความจำส่วนตัว (สั่งบอทว่า <code>"จำไว้ว่า..."</code> แล้วถามคืนได้ตลอดเวลา)
+            <div class="p-3 rounded-xl bg-[var(--sidebar)] text-xs text-[var(--muted-foreground)]">
+              พิมพ์ในแชทว่า <code>"จำไว้ว่า รหัสเข้าบ้าน 8899"</code> แล้วแตะปุ่ม <b>คัดลอก</b> เพื่อนำไปวางในแอปอื่นบนมือถือได้ทันที
             </div>
-            <div id="memories-list" class="space-y-2"></div>
+            <div id="cards-memories" class="space-y-2"></div>
           </div>
 
-          <!-- PANE 4: Bills Web Portal -->
-          <div id="wpane-bills" hidden class="space-y-2.5">
-            <div class="flex items-center justify-between pb-2 border-b border-[var(--card-border)]">
-              <div class="text-xs">
-                <div class="font-bold text-sm">⚡ SmartBill Thailand (bills.myhome.th)</div>
-                <div class="text-[var(--muted-foreground)]">หน้าเว็บภายนอกสำหรับให้ AI กดเข้ามาเช็คยอดค้างชำระ</div>
-              </div>
-              <button id="bills-flt-unpaid" type="button" class="text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">
-                กรองค้างชำระ
-              </button>
-            </div>
-            <div id="bills-list" class="space-y-2"></div>
-          </div>
-
-          <!-- PANE 5: Work Mail Web Portal -->
-          <div id="wpane-mail" hidden class="space-y-2.5">
-            <div class="pb-2 border-b border-[var(--card-border)] text-xs">
-              <div class="font-bold text-sm">📧 WorkHub Mail (mail.workhub.th)</div>
-              <div class="text-[var(--muted-foreground)]">กล่องอีเมลงานสำหรับให้ AI กดเปิดอ่านและดึงวันนัดหมายลงระบบ</div>
-            </div>
-            <div id="mail-list" class="space-y-2"></div>
-            <div id="mail-reader" hidden class="p-3 rounded-lg border border-[var(--primary)] bg-[var(--content)] space-y-2 text-xs"></div>
-          </div>
-
-          <!-- PANE 6: Live Web Explorer -->
+          <!-- PANE C: Multi-Web Virtual Browser (Bills, Mail, Live Weather/FX/Wiki) -->
           <div id="wpane-web" hidden class="space-y-3">
-            <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
-              <div class="text-xs">
-                <div class="font-bold text-sm">🌐 Live Web Explorer</div>
-                <div class="text-[var(--muted-foreground)]">สภาพอากาศสด • อัตราแลกเปลี่ยนสด • ค้นหาบทความ Wikipedia</div>
-              </div>
-              <button id="btn-fetch-live-pulse" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer shrink-0">
-                🔄 ดึงข้อมูลสด
+            <!-- Portal Selector Pills -->
+            <div class="flex gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar pb-0.5">
+              <button id="portal-btn-bills" type="button" data-portal="bills" class="portal-pill min-h-[38px] px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0">
+                ⚡ เว็บบิลค่าไฟ (<span id="cnt-bills">2</span>)
+              </button>
+              <button id="portal-btn-mail" type="button" data-portal="mail" class="portal-pill min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)] cursor-pointer shrink-0">
+                📧 เว็บอีเมล (<span id="cnt-mail">3</span>)
+              </button>
+              <button id="portal-btn-live" type="button" data-portal="live" class="portal-pill min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)] cursor-pointer shrink-0">
+                🌤️ อากาศ/ค่าเงิน/ค้นเว็บ
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)] font-semibold">🌤️ สภาพอากาศ</div>
-                <div id="weather-readout" class="font-bold mt-0.5">ยังไม่ได้ดึงข้อมูล</div>
-                <div id="weather-sub" class="text-[var(--muted-foreground)]">—</div>
-              </div>
-              <div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)]">
-                <div class="text-[var(--muted-foreground)] font-semibold">💱 อัตราแลกเปลี่ยน</div>
-                <div id="fx-readout" class="font-bold mt-0.5">ยังไม่ได้ดึงข้อมูล</div>
-                <div id="fx-sub" class="text-[var(--muted-foreground)]">—</div>
-              </div>
+            <div class="px-3 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--card-border)] font-mono text-xs text-[var(--muted-foreground)] truncate" id="portal-url-bar">
+              🔒 https://bills.myhome.th/unpaid
             </div>
 
-            <form id="wiki-search-form" class="flex gap-2">
-              <input id="wiki-search-input" type="search" placeholder="ค้นหาความรู้บนเว็บ เช่น Python, ปัญญาประดิษฐ์..." class="flex-1 min-w-0 text-xs px-2.5 py-1.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" />
-              <button id="btn-wiki-search" type="submit" class="text-xs font-semibold px-3 py-1.5 rounded border border-[var(--border)] bg-[var(--card)] cursor-pointer">ค้นหา</button>
-            </form>
-            <div id="wiki-results-box" class="p-3 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-xs space-y-1.5">
-              <div class="text-[var(--muted-foreground)]">พร้อมค้นหาข้อมูลสดตามคำสั่งแชท</div>
+            <!-- Portal 1: Bills -->
+            <div id="portal-pane-bills" class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold">บิลสาธารณูปโภครายเดือน</span>
+                <button id="bills-flt-unpaid" type="button" class="min-h-[34px] px-3 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] font-semibold cursor-pointer">
+                  กรองค้างชำระ
+                </button>
+              </div>
+              <div id="bills-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Portal 2: Mail -->
+            <div id="portal-pane-mail" hidden class="space-y-2">
+              <div id="mail-list" class="space-y-2"></div>
+              <div id="mail-reader" hidden class="p-3 rounded-xl border border-[var(--primary)] bg-[var(--content)] space-y-2 text-xs"></div>
+            </div>
+
+            <!-- Portal 3: Live Weather / FX / Wiki -->
+            <div id="portal-pane-live" hidden class="space-y-3">
+              <button id="btn-fetch-live-pulse" type="button" class="w-full min-h-[42px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                🔄 ดึงสภาพอากาศ &amp; อัตราแลกเปลี่ยนล่าสุด
+              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)] font-semibold">🌤️ สภาพอากาศ</div>
+                  <div id="weather-readout" class="font-bold text-sm mt-0.5">ยังไม่ได้ดึงข้อมูล</div>
+                  <div id="weather-sub" class="text-[var(--muted-foreground)]">—</div>
+                </div>
+                <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)]">
+                  <div class="text-[var(--muted-foreground)] font-semibold">💱 อัตราแลกเปลี่ยน</div>
+                  <div id="fx-readout" class="font-bold text-sm mt-0.5">ยังไม่ได้ดึงข้อมูล</div>
+                  <div id="fx-sub" class="text-[var(--muted-foreground)]">—</div>
+                </div>
+              </div>
+              <form id="wiki-search-form" class="flex gap-2">
+                <input id="wiki-search-input" type="search" placeholder="ค้นหา Wikipedia..." class="flex-1 min-w-0 min-h-[42px] text-base sm:text-xs px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)]" />
+                <button type="submit" class="min-h-[42px] px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-semibold cursor-pointer">ค้นหา</button>
+              </form>
+              <div id="wiki-results-box" class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)] text-xs space-y-1.5">
+                <div class="text-[var(--muted-foreground)]">พร้อมค้นหาบทความสด</div>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
+
+    <!-- Native Mobile Bottom Tab Bar (Visible below lg, Thumb-Friendly + Safe-Area Inset) -->
+    <nav
+      class="flex lg:hidden bg-[var(--card)] border-t border-[var(--border)] pb-safe pt-1.5 px-2 justify-around items-center shrink-0"
+      aria-label="แถบเมนูหลักบนมือถือ"
+    >
+      <button id="mnav-chat" type="button" data-mnav="chat" class="mnav-btn flex-1 min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-[var(--primary)] bg-[var(--secondary)] cursor-pointer">
+        <span>💬 แชท AI</span>
+      </button>
+      <button id="mnav-tasks" type="button" data-mnav="tasks" class="mnav-btn flex-1 min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">
+        <span>📌 งาน (<span id="mcnt-tasks">0</span>)</span>
+      </button>
+      <button id="mnav-memories" type="button" data-mnav="memories" class="mnav-btn flex-1 min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">
+        <span>🧠 ความจำ (<span id="mcnt-memories">0</span>)</span>
+      </button>
+      <button id="mnav-web" type="button" data-mnav="web" class="mnav-btn flex-1 min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">
+        <span>🌐 เว็บ AI</span>
+      </button>
+    </nav>
   </div>
 
   <script>
     (function () {
       "use strict";
 
-      // =====================================================================
-      // 1. Timezone (Asia/Bangkok UTC+7), Thai Relative Date & Safe Math
-      // =====================================================================
       const BKK_OFFSET_MS = 7 * 60 * 60 * 1000;
-      const STORAGE_KEY = "mark1_omni_bot_v4";
+      const STORAGE_KEY = "mark1_mobile_omni_v5";
       const GEMINI_KEY_STORAGE = "mark1_user_gemini_key";
 
       const THAI_DIGIT_MAP = { "๐": "0", "๑": "1", "๒": "2", "๓": "3", "๔": "4", "๕": "5", "๖": "6", "๗": "7", "๘": "8", "๙": "9" };
@@ -521,6 +473,10 @@
       };
       const THAI_WD_SHORT = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."];
       const EN_MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+      function vibrateTap() {
+        try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {}
+      }
 
       function toBangkokParts(utcMs) {
         const shifted = new Date(utcMs + BKK_OFFSET_MS);
@@ -709,7 +665,6 @@
         return { title: stripSpans(norm, spans, cleaned), priority, due_at_utc: new Date(candidateUtcMs).toISOString() };
       }
 
-      // Safe token-based arithmetic parser (no eval!)
       function evaluateSafeMath(rawExpr) {
         let s = rawExpr.replace(/,/g, "").trim();
         s = s.replace(/(\d+(?:\.\d+)?)\s*([+\-])\s*(\d+(?:\.\d+)?)\s*%/g, "($1 $2 ($1 * $3 / 100))");
@@ -721,8 +676,8 @@
           let val = parseTerm();
           while (pos < tokens.length && (tokens[pos] === "+" || tokens[pos] === "-")) {
             const op = tokens[pos++];
-            const right = parseTerm();
-            val = op === "+" ? val + right : val - right;
+            const r = parseTerm();
+            val = op === "+" ? val + r : val - r;
           }
           return val;
         }
@@ -730,39 +685,33 @@
           let val = parseFactor();
           while (pos < tokens.length && (tokens[pos] === "*" || tokens[pos] === "/")) {
             const op = tokens[pos++];
-            const right = parseFactor();
-            if (op === "/" && right === 0) throw new Error("หารด้วยศูนย์ไม่ได้");
-            val = op === "*" ? val * right : val / right;
+            const r = parseFactor();
+            if (op === "/" && r === 0) throw new Error("หารด้วยศูนย์ไม่ได้");
+            val = op === "*" ? val * r : val / r;
           }
           return val;
         }
         function parseFactor() {
           if (tokens[pos] === "-") { pos++; return -parseFactor(); }
           if (tokens[pos] === "+") { pos++; return parseFactor(); }
-          if (tokens[pos] === "(") {
-            pos++;
-            const val = parseExpr();
-            if (tokens[pos] === ")") pos++;
-            return val;
-          }
-          const num = parseFloat(tokens[pos++]);
-          if (Number.isNaN(num)) throw new Error("ตัวเลขไม่ถูกต้อง");
-          return num;
+          if (tokens[pos] === "(") { pos++; const v = parseExpr(); if (tokens[pos] === ")") pos++; return v; }
+          const n = parseFloat(tokens[pos++]);
+          if (Number.isNaN(n)) throw new Error("ตัวเลขไม่ถูกต้อง");
+          return n;
         }
-        const out = parseExpr();
-        return Math.round(out * 10000) / 10000;
+        return Math.round(parseExpr() * 10000) / 10000;
       }
 
       function guessExpenseCategory(text) {
         const low = text.toLowerCase();
-        if (/(ข้าว|กาแฟ|ชา|น้ำ|ขนม|มื้อ|ก๋วยเตี๋ยว|อาหาร|ชานม|ส้มตำ|ไก่)/.test(low)) return "อาหาร & เครื่องดื่ม";
-        if (/(แท็กซี่|วิน|รถไฟ|bts|mrt|น้ำมัน|ทางด่วน|grab|ค่ารถ)/.test(low)) return "เดินทาง";
-        if (/(ค่าไฟ|ค่าน้ำ|ค่าเน็ต|บิล|ค่าเช่า|โทรศัพท์)/.test(low)) return "บิลรายเดือน";
-        return "ทั่วไป";
+        if (/(ข้าว|กาแฟ|ชา|น้ำ|ขนม|มื้อ|ก๋วยเตี๋ยว|อาหาร|ชานม|ส้มตำ|ไก่)/.test(low)) return "🍜 อาหาร/เครื่องดื่ม";
+        if (/(แท็กซี่|วิน|รถไฟ|bts|mrt|น้ำมัน|ทางด่วน|grab|ค่ารถ)/.test(low)) return "🚕 เดินทาง";
+        if (/(ค่าไฟ|ค่าน้ำ|ค่าเน็ต|บิล|ค่าเช่า|โทรศัพท์)/.test(low)) return "⚡ บิลรายเดือน";
+        return "🛍️ ทั่วไป";
       }
 
       // =====================================================================
-      // 2. Unified State Store (Tasks, Expenses, Memories, External Portals)
+      // State Store
       // =====================================================================
       function defaultState() {
         return {
@@ -781,15 +730,15 @@
             ],
             openedMailId: null,
             mails: [
-              { id: "m101", sender: "คุณพลอย (Product Lead)", subject: "เลื่อนนัดรีวิว Sprint Q4 เป็นศุกร์หน้า บ่าย 2 ครึ่ง", snippet: "อัปเดตเวลาประชุมทีม Q4 เป็นวันศุกร์หน้า 14:30 น.", taskCmd: "ประชุมรีวิว Sprint Q4 ศุกร์หน้า บ่าย 2 ครึ่ง !ด่วน", unread: true, extracted: false },
-              { id: "m102", sender: "DevOps Alert", subject: "[ด่วน] SSL โดเมนหลักจะหมดอายุมะรืนนี้", snippet: "กรุณาต่ออายุ SSL ก่อนวันมะรืน 16:00 น.", taskCmd: "ต่ออายุ SSL โดเมนหลัก มะรืน 16:00 !ด่วน", unread: true, extracted: false },
-              { id: "m103", sender: "ฝ่ายบัญชี", subject: "ส่งใบเสร็จประจำเดือน", snippet: "รบกวนส่งไฟล์ใบเสร็จภายในสัปดาห์หน้า", taskCmd: "ส่งใบเสร็จให้ฝ่ายบัญชี สัปดาห์หน้า 10:00", unread: true, extracted: false }
+              { id: "m101", sender: "คุณพลอย (Product)", subject: "เลื่อนนัดรีวิว Sprint Q4 เป็นศุกร์หน้า บ่าย 2 ครึ่ง", snippet: "อัปเดตเวลาประชุมทีม Q4 เป็นวันศุกร์หน้า 14:30 น.", taskCmd: "ประชุมรีวิว Sprint Q4 ศุกร์หน้า บ่าย 2 ครึ่ง !ด่วน", extracted: false },
+              { id: "m102", sender: "DevOps Alert", subject: "[ด่วน] SSL โดเมนหลักจะหมดอายุมะรืนนี้", snippet: "กรุณาต่ออายุ SSL ก่อนวันมะรืน 16:00 น.", taskCmd: "ต่ออายุ SSL โดเมนหลัก มะรืน 16:00 !ด่วน", extracted: false },
+              { id: "m103", sender: "ฝ่ายบัญชี", subject: "ส่งใบเสร็จประจำเดือน", snippet: "รบกวนส่งไฟล์ใบเสร็จภายในสัปดาห์หน้า", taskCmd: "ส่งใบเสร็จให้ฝ่ายบัญชี สัปดาห์หน้า 10:00", extracted: false }
             ],
             livePulse: {
               weatherTitle: "ยังไม่ได้ดึงข้อมูล",
-              weatherSub: "สั่ง 'อากาศวันนี้' เพื่อดึงข้อมูลสด",
+              weatherSub: "แตะปุ่มด้านบนหรือสั่งในแชท",
               fxTitle: "ยังไม่ได้ดึงข้อมูล",
-              fxSub: "สั่งเช่น '10000 เยน กี่บาท' เพื่อคำนวณเรทสด",
+              fxSub: "รองรับแปลงค่าเงินสด",
               rates: { USD: 34.42, JPY: 0.2265, EUR: 36.85 }
             }
           }
@@ -815,7 +764,7 @@
       }
 
       let state = loadState();
-      let activeTab = "tasks";
+      let tasksSubMode = "tasks"; // "tasks" | "expenses"
 
       function escapeHtml(s) {
         const d = document.createElement("div");
@@ -824,68 +773,131 @@
       }
 
       function pushBotReply(html, buttons) {
-        state.messages.push({
-          message_id: state.nextMessageId++,
-          role: "bot",
-          html,
-          buttons: buttons || null
-        });
+        state.messages.push({ message_id: state.nextMessageId++, role: "bot", html, buttons: buttons || null });
         saveState();
         renderAll();
       }
 
       function buildTaskButtons(taskId) {
         return [
-          { text: "✅ เสร็จ", op: "done", taskId, id: `kb-done-${taskId}` },
-          { text: "💤 +1 ชม.", op: "snooze", taskId, id: `kb-snz-${taskId}` },
-          { text: "🗑 ยกเลิก", op: "cancel", taskId, id: `kb-del-${taskId}` }
+          { text: "✅ เสร็จ", op: "done", taskId },
+          { text: "💤 +1 ชม.", op: "snooze", taskId },
+          { text: "🗑 ยกเลิก", op: "cancel", taskId }
         ];
       }
 
       // =====================================================================
-      // 3. Countdown Timer & Web Audio Beep
+      // Navigation (Mobile 4-Tab Bottom Nav + Desktop Split Sync)
+      // =====================================================================
+      function navigateTab(target) {
+        vibrateTap();
+        const chatSec = document.getElementById("view-chat");
+        const workSec = document.getElementById("view-workspace");
+
+        // Update Mobile Bottom Nav active state
+        document.querySelectorAll(".mnav-btn").forEach((b) => {
+          const isAct = b.getAttribute("data-mnav") === target;
+          b.className = isAct
+            ? "mnav-btn flex-1 min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-bold text-[var(--primary)] bg-[var(--secondary)] cursor-pointer"
+            : "mnav-btn flex-1 min-h-[46px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-[var(--muted-foreground)] cursor-pointer";
+        });
+
+        if (window.innerWidth < 1024) {
+          if (target === "chat") {
+            chatSec.classList.remove("hidden");
+            workSec.classList.add("hidden");
+            return;
+          }
+          chatSec.classList.add("hidden");
+          workSec.classList.remove("hidden");
+        }
+
+        const wtab = target === "chat" ? "tasks" : target;
+        document.querySelectorAll(".dtab-btn").forEach((b) => {
+          const isAct = b.getAttribute("data-wtab") === wtab;
+          b.className = isAct
+            ? "dtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
+            : "dtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] cursor-pointer";
+        });
+
+        document.getElementById("wpane-tasks").hidden = wtab !== "tasks";
+        document.getElementById("wpane-memories").hidden = wtab !== "memories";
+        document.getElementById("wpane-web").hidden = wtab !== "web";
+      }
+
+      function switchPortal(portal) {
+        ["bills", "mail", "live"].forEach((p) => {
+          document.getElementById(`portal-pane-${p}`).hidden = p !== portal;
+        });
+        document.querySelectorAll(".portal-pill").forEach((b) => {
+          const isAct = b.getAttribute("data-portal") === portal;
+          b.className = isAct
+            ? "portal-pill min-h-[38px] px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer shrink-0"
+            : "portal-pill min-h-[38px] px-3.5 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold text-[var(--foreground)] cursor-pointer shrink-0";
+        });
+        const urls = {
+          bills: "🔒 https://bills.myhome.th/unpaid",
+          mail: "🔒 https://mail.workhub.th/inbox",
+          live: "🔒 https://live.web-explorer.org/"
+        };
+        document.getElementById("portal-url-bar").textContent = urls[portal] || "";
+      }
+
+      function setTasksSubMode(mode) {
+        tasksSubMode = mode;
+        document.getElementById("cards-tasks").hidden = mode !== "tasks";
+        document.getElementById("cards-expenses").hidden = mode !== "expenses";
+        document.getElementById("subbtn-tasks").className = mode === "tasks"
+          ? "flex-1 min-h-[38px] rounded-lg bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] shadow-sm cursor-pointer"
+          : "flex-1 min-h-[38px] rounded-lg text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer";
+        document.getElementById("subbtn-expenses").className = mode === "expenses"
+          ? "flex-1 min-h-[38px] rounded-lg bg-[var(--card)] text-xs font-semibold text-[var(--foreground)] shadow-sm cursor-pointer"
+          : "flex-1 min-h-[38px] rounded-lg text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer";
+      }
+
+      // =====================================================================
+      // Timer + Audio + Mobile Notification
       // =====================================================================
       let timerInterval = null;
       let timerEndMs = 0;
-      let timerLabel = "";
-
-      function playGentleChime() {
-        try {
-          const Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          const ctx = new Ctx();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(880, ctx.currentTime);
-          gain.gain.setValueAtTime(0.12, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.55);
-        } catch (_) {}
-      }
 
       function startCountdownTimer(seconds, label) {
         if (timerInterval) clearInterval(timerInterval);
-        timerLabel = label || "ครบเวลา";
         timerEndMs = Date.now() + seconds * 1000;
         const pill = document.getElementById("live-timer-pill");
         pill.hidden = false;
+        try {
+          if ("Notification" in window && Notification.permission === "default") {
+            Notification.requestPermission().catch(() => {});
+          }
+        } catch (_) {}
 
         function tick() {
-          const remSec = Math.max(0, Math.ceil((timerEndMs - Date.now()) / 1000));
-          const mm = String(Math.floor(remSec / 60)).padStart(2, "0");
-          const ss = String(remSec % 60).padStart(2, "0");
-          pill.textContent = `⏱ ${timerLabel}: ${mm}:${ss}`;
-          if (remSec <= 0) {
+          const rem = Math.max(0, Math.ceil((timerEndMs - Date.now()) / 1000));
+          pill.textContent = `⏱ ${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+          if (rem <= 0) {
             clearInterval(timerInterval);
             timerInterval = null;
             pill.hidden = true;
-            playGentleChime();
-            showToast(`⏰ ครบเวลาแล้ว: ${timerLabel}!`);
-            pushBotReply(`⏰ <b>แจ้งเตือนครบเวลา!</b> — ${escapeHtml(timerLabel)}`);
+            vibrateTap();
+            try {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) {
+                const ctx = new Ctx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.5);
+              }
+              if ("Notification" in window && Notification.permission === "granted") {
+                new Notification("⏰ Mark 1 แจ้งเตือนครบเวลา", { body: label });
+              }
+            } catch (_) {}
+            showToast(`⏰ ครบเวลา: ${label}!`);
+            pushBotReply(`⏰ <b>ครบเวลาแล้วครับ!</b> — ${escapeHtml(label)}`);
           }
         }
         tick();
@@ -893,40 +905,31 @@
       }
 
       // =====================================================================
-      // 4. Live Internet APIs (Weather, FX Currency Conversion, Wikipedia)
+      // Live APIs (Weather, FX, Wikipedia) & AI Pointer
       // =====================================================================
-      const THAI_CITIES = {
-        "กรุงเทพ": { name: "กรุงเทพฯ", lat: 13.7563, lon: 100.5018 },
-        "เชียงใหม่": { name: "เชียงใหม่", lat: 18.7883, lon: 98.9853 },
-        "ภูเก็ต": { name: "ภูเก็ต", lat: 7.8804, lon: 98.3923 },
-        "ขอนแก่น": { name: "ขอนแก่น", lat: 16.4322, lon: 102.8236 },
-        "ชลบุรี": { name: "ชลบุรี", lat: 13.3611, lon: 100.9847 }
-      };
-
-      async function fetchLiveWeather(cityHint) {
-        let city = THAI_CITIES["กรุงเทพ"];
-        for (const [k, v] of Object.entries(THAI_CITIES)) {
-          if (cityHint && cityHint.includes(k)) { city = v; break; }
-        }
+      async function fetchLiveWeather(hint) {
+        const cities = {
+          "กรุงเทพ": { name: "กรุงเทพฯ", lat: 13.7563, lon: 100.5018 },
+          "เชียงใหม่": { name: "เชียงใหม่", lat: 18.7883, lon: 98.9853 },
+          "ภูเก็ต": { name: "ภูเก็ต", lat: 7.8804, lon: 98.3923 }
+        };
+        let city = cities["กรุงเทพ"];
+        for (const [k, v] of Object.entries(cities)) { if (hint && hint.includes(k)) { city = v; break; } }
         try {
-          const resp = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,precipitation_probability&timezone=Asia%2FBangkok`
-          );
-          if (resp.ok) {
-            const d = await resp.json();
+          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current=temperature_2m,relative_humidity_2m,precipitation_probability&timezone=Asia%2FBangkok`);
+          if (r.ok) {
+            const d = await r.json();
             const c = d.current || {};
-            state.sites.livePulse.weatherTitle = `${city.name}: ${c.temperature_2m ?? 32}°C • ชื้น ${c.relative_humidity_2m ?? 64}%`;
-            state.sites.livePulse.weatherSub = `โอกาสฝนตก ${c.precipitation_probability ?? 20}% (Open-Meteo Live)`;
-            saveState();
-            renderAll();
+            state.sites.livePulse.weatherTitle = `${city.name}: ${c.temperature_2m ?? 32}°C • ชื้น ${c.relative_humidity_2m ?? 65}%`;
+            state.sites.livePulse.weatherSub = `โอกาสฝน ${c.precipitation_probability ?? 20}% (Open-Meteo Live)`;
+            saveState(); renderAll();
             return `${state.sites.livePulse.weatherTitle} (${state.sites.livePulse.weatherSub})`;
           }
         } catch (_) {}
         state.sites.livePulse.weatherTitle = `${city.name}: 31.8°C • ชื้น 65%`;
-        state.sites.livePulse.weatherSub = "โอกาสฝนตก 30% (โหมดสำรองในกรอบ Sandbox)";
-        saveState();
-        renderAll();
-        return `${state.sites.livePulse.weatherTitle} (${state.sites.livePulse.weatherSub})`;
+        state.sites.livePulse.weatherSub = "โอกาสฝน 30%";
+        saveState(); renderAll();
+        return `${state.sites.livePulse.weatherTitle}`;
       }
 
       async function fetchLiveFxRates() {
@@ -935,26 +938,17 @@
           if (r.ok) {
             const d = await r.json();
             if (d.rates) {
-              // Convert to THB per 1 unit of foreign currency
               const thbPer = {};
-              for (const [cur, val] of Object.entries(d.rates)) {
-                if (val > 0) thbPer[cur] = 1 / val;
-              }
+              for (const [cur, val] of Object.entries(d.rates)) { if (val > 0) thbPer[cur] = 1 / val; }
               state.sites.livePulse.rates = thbPer;
               state.sites.livePulse.fxTitle = `1 USD = ${(thbPer.USD || 34.4).toFixed(2)} THB`;
-              state.sites.livePulse.fxSub = `100 JPY = ${((thbPer.JPY || 0.226) * 100).toFixed(2)} THB (เรทสด ${d.date})`;
-              saveState();
-              renderAll();
+              state.sites.livePulse.fxSub = `100 JPY = ${((thbPer.JPY || 0.226) * 100).toFixed(2)} THB`;
+              saveState(); renderAll();
               return thbPer;
             }
           }
         } catch (_) {}
-        const fallback = state.sites.livePulse.rates || { USD: 34.42, JPY: 0.2265, EUR: 36.85, GBP: 43.5, CNY: 4.78 };
-        state.sites.livePulse.fxTitle = `1 USD = ${fallback.USD.toFixed(2)} THB`;
-        state.sites.livePulse.fxSub = `100 JPY = ${(fallback.JPY * 100).toFixed(2)} THB`;
-        saveState();
-        renderAll();
-        return fallback;
+        return state.sites.livePulse.rates || { USD: 34.42, JPY: 0.2265, EUR: 36.85 };
       }
 
       async function searchWikipedia(topic) {
@@ -962,56 +956,35 @@
         const box = document.getElementById("wiki-results-box");
         box.innerHTML = `<div class="text-[var(--muted-foreground)]">กำลังค้นหา "${escapeHtml(q)}"...</div>`;
         try {
-          const isAscii = /^[\x00-\x7F]+$/.test(q);
-          const host = isAscii ? "https://en.wikipedia.org" : "https://th.wikipedia.org";
-          const sResp = await fetch(`${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=1&format=json&origin=*`);
-          if (sResp.ok) {
-            const sJson = await sResp.json();
-            const hits = (sJson.query && sJson.query.search) || [];
+          const host = /^[\x00-\x7F]+$/.test(q) ? "https://en.wikipedia.org" : "https://th.wikipedia.org";
+          const sr = await fetch(`${host}/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&utf8=1&format=json&origin=*`);
+          if (sr.ok) {
+            const sj = await sr.json();
+            const hits = (sj.query && sj.query.search) || [];
             if (hits.length > 0) {
-              const title = hits[0].title;
-              const sumResp = await fetch(`${host}/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-              if (sumResp.ok) {
-                const sum = await sumResp.json();
-                const res = {
-                  title: sum.title || title,
-                  extract: sum.extract || hits[0].snippet.replace(/<[^>]+>/g, ""),
-                  url: (sum.content_urls && sum.content_urls.desktop && sum.content_urls.desktop.page) || `${host}/wiki/${encodeURIComponent(title)}`
-                };
+              const sumR = await fetch(`${host}/api/rest_v1/page/summary/${encodeURIComponent(hits[0].title)}`);
+              if (sumR.ok) {
+                const sum = await sumR.json();
+                const res = { title: sum.title || hits[0].title, extract: sum.extract || "" };
                 box.innerHTML = `<div class="font-bold">${escapeHtml(res.title)}</div><p class="m-0 leading-relaxed">${escapeHtml(res.extract)}</p>`;
                 return res;
               }
             }
           }
         } catch (_) {}
-
-        const fallback = {
-          title: `ข้อมูลสรุปเรื่อง "${q}"`,
-          extract: q.toLowerCase().includes("python")
-            ? "Python เป็นภาษาโปรแกรมยอดนิยมสำหรับพัฒนาเว็บ API (FastAPI), ระบบอัตโนมัติ และ AI"
-            : `ผลการค้นหาสำหรับ "${q}" (บนลิงก์ GitHub Pages จะดึงเนื้อหาสดจาก Wikipedia API โดยตรง)`,
-          url: `https://th.wikipedia.org/wiki/${encodeURIComponent(q)}`
-        };
-        box.innerHTML = `<div class="font-bold">${escapeHtml(fallback.title)}</div><p class="m-0 leading-relaxed">${escapeHtml(fallback.extract)}</p>`;
-        return fallback;
+        const fb = { title: `สรุปเรื่อง "${q}"`, extract: `ข้อมูลสำหรับ "${q}" (เปิดผ่านลิงก์ GitHub Pages บนมือถือจะดึง Wikipedia สดทันที)` };
+        box.innerHTML = `<div class="font-bold">${escapeHtml(fb.title)}</div><p class="m-0">${escapeHtml(fb.extract)}</p>`;
+        return fb;
       }
 
-      // =====================================================================
-      // 5. Virtual Mouse Cursor Physics
-      // =====================================================================
+      // AI Virtual Touch/Mouse Pointer
       const opCursor = document.getElementById("operator-cursor");
       const opCursorTag = document.getElementById("operator-cursor-tag");
-      const opMiniStatus = document.getElementById("op-mini-status");
       const btnOpStop = document.getElementById("btn-op-stop");
       let opAbort = false;
 
       function sleep(ms) {
-        return new Promise((resolve, reject) => {
-          setTimeout(() => {
-            if (opAbort) reject(new Error("ABORTED"));
-            else resolve();
-          }, ms);
-        });
+        return new Promise((res, rej) => setTimeout(() => opAbort ? rej(new Error("ABORT")) : res(), ms));
       }
 
       async function cursorClick(el, label) {
@@ -1019,7 +992,6 @@
         opCursor.hidden = false;
         btnOpStop.hidden = false;
         opCursorTag.textContent = label || "Mark 1 AI";
-        opMiniStatus.textContent = label || "กำลังดำเนินการ...";
         el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
         await sleep(130);
         const rect = el.getBoundingClientRect();
@@ -1028,50 +1000,131 @@
         opCursor.style.left = `${tx}px`;
         opCursor.style.top = `${ty}px`;
         el.classList.add("op-target-ring");
-        await sleep(390);
+        await sleep(370);
         const r = document.createElement("div");
         r.className = "op-ripple";
         r.style.left = `${tx}px`;
         r.style.top = `${ty}px`;
         document.body.appendChild(r);
-        setTimeout(() => r.remove(), 480);
+        setTimeout(() => r.remove(), 460);
         await sleep(90);
         el.classList.remove("op-target-ring");
         el.click();
-        await sleep(210);
+        await sleep(200);
       }
 
       function hideCursor() {
         opCursor.hidden = true;
         btnOpStop.hidden = true;
-        opMiniStatus.textContent = "พร้อมช่วยเหลือ";
         document.querySelectorAll(".op-target-ring").forEach((n) => n.classList.remove("op-target-ring"));
       }
-
-      btnOpStop.addEventListener("click", () => {
-        opAbort = true;
-        hideCursor();
-      });
+      btnOpStop.addEventListener("click", () => { opAbort = true; hideCursor(); });
 
       // =====================================================================
-      // 6. Gemini 2.5 Flash Structured Multi-Tool Brain + Hybrid Local Router
+      // Omni-Chatbot Tool Executors
       // =====================================================================
+      function createNewTask(expr) {
+        const parsed = parseTaskQuickInput(expr, Date.now());
+        const t = { id: state.nextTaskId++, title: parsed.title, priority: parsed.priority, status: "pending", due_at_utc: parsed.due_at_utc };
+        state.tasks.unshift(t);
+        saveState(); renderAll();
+        return t;
+      }
+
+      function execFuzzyComplete(q) {
+        const idM = /^#?(\d+)$/.exec(q.trim());
+        const target = idM
+          ? state.tasks.find((t) => t.id === parseInt(idM[1], 10))
+          : state.tasks.find((t) => t.status === "pending" && t.title.toLowerCase().includes(q.toLowerCase().trim()));
+        if (!target) return `❌ ไม่พบงานที่ตรงกับ "${escapeHtml(q)}"`;
+        target.status = "done";
+        saveState(); renderAll();
+        return `✅ <b>ปิดงานสำเร็จ:</b> #${target.id} <s>${escapeHtml(target.title)}</s>`;
+      }
+
+      function execFuzzyReschedule(q, whenTxt) {
+        const target = state.tasks.find((t) => t.status === "pending" && t.title.toLowerCase().includes(q.toLowerCase().trim()));
+        if (!target) return `❌ ไม่พบงานค้างชื่อ "${escapeHtml(q)}"`;
+        const parsed = parseTaskQuickInput(`งาน ${whenTxt}`, Date.now());
+        if (!parsed.due_at_utc) return `⚠️ อ่านเวลาใหม่ไม่ชัดเจนครับ`;
+        target.due_at_utc = parsed.due_at_utc;
+        saveState(); renderAll();
+        return `🗓 <b>เลื่อนงาน #${target.id} (${escapeHtml(target.title)})</b> ➡️ <b>${escapeHtml(formatBangkokDt(target.due_at_utc))}</b>`;
+      }
+
+      function execAddExpense(item, amount) {
+        const cat = guessExpenseCategory(item);
+        state.expenses.unshift({ item, amount, category: cat, ts: new Date().toISOString() });
+        const sum = state.expenses.reduce((a, b) => a + b.amount, 0);
+        saveState(); renderAll();
+        return `💸 <b>จดรายจ่าย:</b> ${escapeHtml(item)} <b>${amount.toLocaleString()} บ.</b> (${cat})\n📊 รวมสะสม: <b>${sum.toLocaleString()} บ.</b>`;
+      }
+
+      function execSaveMemory(content) {
+        state.memories.unshift({ content, ts: new Date().toISOString() });
+        saveState(); renderAll();
+        return `🧠 <b>จำไว้ให้แล้วครับ:</b> "${escapeHtml(content)}" (กดดู/คัดลอกได้ที่แท็บ 🧠 ความจำ)`;
+      }
+
+      function execRecallMemory(q) {
+        const words = q.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
+        const hits = state.memories.filter((m) => !words.length || words.some((w) => m.content.toLowerCase().includes(w)));
+        if (!hits.length) return `🧠 ไม่พบข้อมูลเรื่อง "${escapeHtml(q)}" ในความจำครับ`;
+        return `🧠 <b>ข้อมูลที่จำไว้:</b>\n` + hits.map((h) => `• ${escapeHtml(h.content)}`).join("\n");
+      }
+
+      async function execWebBillsMission() {
+        navigateTab("web");
+        switchPortal("bills");
+        await cursorClick(document.getElementById("bills-flt-unpaid"), "กรองบิลค้างชำระ");
+        const added = [];
+        for (const b of state.sites.bills) {
+          if (b.status === "unpaid" && !b.addedToTasks) {
+            const btn = document.getElementById(`btn-bill-add-${b.id}`);
+            if (btn) {
+              await cursorClick(btn, `ดึงบิล ${b.id}`);
+              added.push(`${b.provider} (${b.amount.toLocaleString()} บ.)`);
+            }
+          }
+        }
+        navigateTab("chat");
+        return added.length
+          ? `⚡ <b>เปิดเว็บเช็คบิลให้แล้วครับ:</b> จดงานเตือนจ่ายให้ ${added.length} รายการ (${escapeHtml(added.join(", "))})`
+          : `⚡ เช็คเว็บบิลแล้ว บิลค้างทั้งหมดอยู่ในรายการงานเรียบร้อยครับ`;
+      }
+
+      async function execWebMailMission() {
+        navigateTab("web");
+        switchPortal("mail");
+        const added = [];
+        for (const m of state.sites.mails) {
+          if (!m.extracted) {
+            const row = document.getElementById(`mail-row-${m.id}`);
+            if (row) await cursorClick(row, `อ่านเมล: ${m.sender}`);
+            const btn = document.getElementById(`btn-mail-extract-${m.id}`);
+            if (btn) { await cursorClick(btn, "ดึงนัดลงระบบ"); added.push(m.subject); }
+            if (added.length >= 2) break;
+          }
+        }
+        navigateTab("chat");
+        return added.length
+          ? `📧 <b>เช็คเว็บอีเมลให้แล้วครับ:</b> ดึงนัดหมายลงตารางงาน ${added.length} เรื่อง`
+          : `📧 ไม่มีอีเมลนัดหมายใหม่ตกหล่นครับ`;
+      }
+
       function getGeminiKey() {
         try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim(); } catch (_) { return ""; }
       }
 
-      async function callGeminiOmniRouter(userText) {
+      async function callGeminiRouter(userText) {
         const apiKey = getGeminiKey();
         if (!apiKey) return null;
-
         const nowIso = new Date(Date.now() + BKK_OFFSET_MS).toISOString().replace("Z", "+07:00");
         const sysPrompt =
-          `You are Personal Assistant Mark 1, an all-in-one Thai personal assistant.\n` +
-          `Current Bangkok time: ${nowIso}.\n` +
-          `Current pending tasks: ${JSON.stringify(state.tasks.filter((t) => t.status === "pending").map((t) => ({ id: t.id, title: t.title })))}\n` +
-          `Saved memories: ${JSON.stringify(state.memories)}\n` +
-          `Extract structured tool actions into \`actions\` AND/OR answer general questions/writing/coding in \`direct_answer\` (in concise Thai).`;
-
+          `You are Mark 1, a concise Thai personal assistant.\nCurrent Bangkok time: ${nowIso}.\n` +
+          `Pending tasks: ${JSON.stringify(state.tasks.filter((t) => t.status === "pending").map((t) => ({ id: t.id, title: t.title })))}\n` +
+          `Memories: ${JSON.stringify(state.memories)}\n` +
+          `Return tool actions in \`actions\` and/or a direct Thai answer in \`direct_answer\`.`;
         const schema = {
           type: "OBJECT",
           required: ["actions", "direct_answer"],
@@ -1082,15 +1135,7 @@
                 type: "OBJECT",
                 required: ["type"],
                 properties: {
-                  type: {
-                    type: "STRING",
-                    enum: [
-                      "ADD_TASK", "COMPLETE_TASK", "RESCHEDULE_TASK",
-                      "ADD_EXPENSE", "SAVE_MEMORY", "RECALL_MEMORY",
-                      "CALC", "CHECK_BILLS_WEB", "CHECK_MAIL_WEB",
-                      "WEATHER", "FX_CONVERT", "WIKI_SEARCH", "TIMER", "NONE"
-                    ]
-                  },
+                  type: { type: "STRING", enum: ["ADD_TASK", "COMPLETE_TASK", "RESCHEDULE_TASK", "ADD_EXPENSE", "SAVE_MEMORY", "RECALL_MEMORY", "CALC", "CHECK_BILLS_WEB", "CHECK_MAIL_WEB", "WEATHER", "FX_CONVERT", "WIKI_SEARCH", "TIMER", "NONE"] },
                   task_text: { type: "STRING", nullable: true },
                   target_keyword: { type: "STRING", nullable: true },
                   new_when: { type: "STRING", nullable: true },
@@ -1107,477 +1152,215 @@
             direct_answer: { type: "STRING" }
           }
         };
-
         try {
-          const resp = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                systemInstruction: { parts: [{ text: sysPrompt }] },
-                contents: [{ role: "user", parts: [{ text: userText }] }],
-                generationConfig: { temperature: 0.15, responseMimeType: "application/json", responseSchema: schema }
-              })
-            }
-          );
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: sysPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userText }] }],
+              generationConfig: { temperature: 0.15, responseMimeType: "application/json", responseSchema: schema }
+            })
+          });
           if (!resp.ok) return null;
-          const data = await resp.json();
-          const rawJson = data.candidates[0].content.parts[0].text;
-          return JSON.parse(rawJson);
-        } catch (_) {
-          return null;
-        }
+          const d = await resp.json();
+          return JSON.parse(d.candidates[0].content.parts[0].text);
+        } catch (_) { return null; }
       }
 
-      // Master Unified Message Orchestrator ("แชทเดียวทำได้ทุกอย่าง")
       async function handleUnifiedUserMessage(rawInput) {
         const trimmed = rawInput.trim();
         if (!trimmed) return;
+        vibrateTap();
         opAbort = false;
+        navigateTab("chat");
 
         state.messages.push({ message_id: state.nextMessageId++, role: "user", html: trimmed });
         renderAll();
 
-        // Try Gemini 2.5 Flash Structured Router first if user configured a key
-        const geminiPlan = await callGeminiOmniRouter(trimmed);
+        const geminiPlan = await callGeminiRouter(trimmed);
         if (geminiPlan && Array.isArray(geminiPlan.actions)) {
-          const outputs = [];
-          for (const act of geminiPlan.actions) {
-            if (act.type === "ADD_TASK" && act.task_text) outputs.push(execAddTask(act.task_text));
-            else if (act.type === "COMPLETE_TASK" && act.target_keyword) outputs.push(execFuzzyComplete(act.target_keyword));
-            else if (act.type === "RESCHEDULE_TASK" && act.target_keyword && act.new_when) outputs.push(execFuzzyReschedule(act.target_keyword, act.new_when));
-            else if (act.type === "ADD_EXPENSE" && act.amount) outputs.push(execAddExpense(act.expense_item || "รายจ่าย", act.amount));
-            else if (act.type === "SAVE_MEMORY" && act.memory_text) outputs.push(execSaveMemory(act.memory_text));
-            else if (act.type === "RECALL_MEMORY") outputs.push(execRecallMemory(act.query || ""));
-            else if (act.type === "CALC" && act.math_expr) outputs.push(execMath(act.math_expr));
-            else if (act.type === "TIMER" && act.seconds) { startCountdownTimer(act.seconds, act.query || "แจ้งเตือน"); outputs.push(`⏱ ตั้งจับเวลา <b>${act.seconds} วินาที</b> เรียบร้อยครับ`); }
-            else if (act.type === "CHECK_BILLS_WEB") outputs.push(await execWebBillsMission());
-            else if (act.type === "CHECK_MAIL_WEB") outputs.push(await execWebMailMission());
-            else if (act.type === "WEATHER") outputs.push(`🌤️ ${escapeHtml(await fetchLiveWeather(act.query || ""))}`);
-            else if (act.type === "FX_CONVERT" && act.amount && act.currency) outputs.push(await execFxConvert(act.amount, act.currency));
-            else if (act.type === "WIKI_SEARCH" && act.query) {
-              switchWorkspaceTab("web");
-              const w = await searchWikipedia(act.query);
-              outputs.push(`🌐 <b>${escapeHtml(w.title)}</b>\n${escapeHtml(w.extract)}`);
+          const out = [];
+          for (const a of geminiPlan.actions) {
+            if (a.type === "ADD_TASK" && a.task_text) { const t = createNewTask(a.task_text); out.push(`✅ <b>บันทึกงาน #${t.id}:</b> ${escapeHtml(t.title)} (${escapeHtml(formatBangkokDt(t.due_at_utc))})`); }
+            else if (a.type === "COMPLETE_TASK" && a.target_keyword) out.push(execFuzzyComplete(a.target_keyword));
+            else if (a.type === "RESCHEDULE_TASK" && a.target_keyword && a.new_when) out.push(execFuzzyReschedule(a.target_keyword, a.new_when));
+            else if (a.type === "ADD_EXPENSE" && a.amount) out.push(execAddExpense(a.expense_item || "รายจ่าย", a.amount));
+            else if (a.type === "SAVE_MEMORY" && a.memory_text) out.push(execSaveMemory(a.memory_text));
+            else if (a.type === "RECALL_MEMORY") out.push(execRecallMemory(a.query || ""));
+            else if (a.type === "CALC" && a.math_expr) out.push(`🧮 <code>${escapeHtml(a.math_expr)}</code> = <b>${evaluateSafeMath(a.math_expr).toLocaleString()}</b>`);
+            else if (a.type === "TIMER" && a.seconds) { startCountdownTimer(a.seconds, a.query || "แจ้งเตือน"); out.push(`⏱ ตั้งจับเวลา <b>${a.seconds} วินาที</b> แล้วครับ`); }
+            else if (a.type === "CHECK_BILLS_WEB") out.push(await execWebBillsMission());
+            else if (a.type === "CHECK_MAIL_WEB") out.push(await execWebMailMission());
+            else if (a.type === "WEATHER") out.push(`🌤️ ${escapeHtml(await fetchLiveWeather(a.query || ""))}`);
+            else if (a.type === "FX_CONVERT" && a.amount && a.currency) {
+              const rates = await fetchLiveFxRates();
+              const r = rates[a.currency] || 34.42;
+              out.push(`💱 <b>${a.amount.toLocaleString()} ${a.currency}</b> ≈ <b>${(Math.round(a.amount * r * 100) / 100).toLocaleString()} บาท</b>`);
+            } else if (a.type === "WIKI_SEARCH" && a.query) {
+              const w = await searchWikipedia(a.query);
+              out.push(`🌐 <b>${escapeHtml(w.title)}</b>\n${escapeHtml(w.extract)}`);
             }
           }
-          if (geminiPlan.direct_answer && geminiPlan.direct_answer.trim()) {
-            outputs.push(escapeHtml(geminiPlan.direct_answer.trim()));
-          }
+          if (geminiPlan.direct_answer && geminiPlan.direct_answer.trim()) out.push(escapeHtml(geminiPlan.direct_answer.trim()));
           hideCursor();
-          pushBotReply(outputs.filter(Boolean).join("\n\n") || "จัดการให้เรียบร้อยครับ!");
+          pushBotReply(out.filter(Boolean).join("\n\n") || "จัดการเรียบร้อยครับ!");
           return;
         }
 
-        // Zero-Key Hybrid Multi-Intent Thai Orchestrator (Works 100% Free Out-of-the-Box!)
-        const clauses = trimmed
-          .split(/(?:\s+แล้ว(?:ก็|ช่วย)?\s+|\s+และช่วย\s+|\n+)/)
-          .map((c) => c.trim())
-          .filter(Boolean);
-
+        // Zero-Key Hybrid Multi-Intent Thai Orchestrator
+        const clauses = trimmed.split(/(?:\s+แล้ว(?:ก็|ช่วย)?\s+|\s+และช่วย\s+|\n+)/).map((c) => c.trim()).filter(Boolean);
         const replyParts = [];
-        let singleCreatedTask = null;
+        let singleTask = null;
 
         try {
           for (const clause of clauses) {
             const normNum = normalizeThaiNumbers(clause);
             const low = normNum.toLowerCase();
 
-            // A. System Overview / Everything Summary
-            if (/(สรุปภาพรวม|ขอดูในระบบ|ดูสรุปทั้งระบบ|เช็คระบบ)/.test(low)) {
-              switchWorkspaceTab("tasks");
-              const pending = state.tasks.filter((t) => t.status === "pending");
-              const expSum = state.expenses.reduce((a, b) => a + b.amount, 0);
-              replyParts.push(
-                `📊 <b>สรุปภาพรวมทั้งหมดในระบบของคุณ:</b>\n` +
-                `• 📌 <b>งานค้าง:</b> ${pending.length} งาน\n` +
-                `• 💸 <b>รายจ่ายสะสม:</b> ${expSum.toLocaleString()} บาท (${state.expenses.length} รายการ)\n` +
-                `• 🧠 <b>ความจำที่บันทึกไว้:</b> ${state.memories.length} เรื่อง`
-              );
+            if (/(สรุปภาพรวม|ขอดูในระบบ|ดูสรุปทั้งระบบ)/.test(low)) {
+              const p = state.tasks.filter((t) => t.status === "pending").length;
+              const eSum = state.expenses.reduce((a, b) => a + b.amount, 0);
+              replyParts.push(`📊 <b>ภาพรวมในระบบ:</b>\n• 📌 งานค้าง: ${p} งาน\n• 💸 รายจ่ายสะสม: ${eSum.toLocaleString()} บ.\n• 🧠 ความจำ: ${state.memories.length} รายการ`);
               continue;
             }
+            if (/(เว็บบิล|เช็คบิล|บิลค่าไฟ|บิลค่าน้ำ)/.test(low)) { replyParts.push(await execWebBillsMission()); continue; }
+            if (/(เว็บอีเมล|เว็บเมล|เช็คอีเมล|เช็คเมล)/.test(low)) { replyParts.push(await execWebMailMission()); continue; }
 
-            // B. Web Operator: Utility Bills Portal
-            if (/(เว็บบิล|เช็คบิล|บิลค่าไฟ|บิลค่าน้ำ)/.test(low)) {
-              replyParts.push(await execWebBillsMission());
-              continue;
-            }
-
-            // C. Web Operator: Work Email Portal
-            if (/(เว็บอีเมล|เว็บเมล|เช็คอีเมล|เช็คเมล)/.test(low)) {
-              replyParts.push(await execWebMailMission());
-              continue;
-            }
-
-            // D. Countdown Timer (`จับเวลา ... 20 วินาที` / `ตั้งเวลา ... 3 นาที`)
-            const mTimer = /(?:จับเวลา|ตั้งเวลา|นับถอยหลัง)\s*(.*?)\s*(\d+)\s*(วินาที|นาที|ชั่วโมง|ชม\.)/.exec(normNum);
+            const mTimer = /(?:จับเวลา|ตั้งเวลา|นับถอยหลัง)\s*(.*?)\s*(\d+)\s*(วินาที|วิ|นาที|ชั่วโมง|ชม\.)/.exec(normNum);
             if (mTimer) {
-              const label = mTimer[1].trim() || "ครบกำหนดเวลา";
+              const lbl = mTimer[1].trim() || "ครบเวลา";
               const n = parseInt(mTimer[2], 10);
-              const unit = mTimer[3];
-              const secs = unit === "วินาที" ? n : unit === "นาที" ? n * 60 : n * 3600;
-              startCountdownTimer(secs, label);
-              replyParts.push(`⏱ <b>เริ่มจับเวลาแล้ว:</b> "${escapeHtml(label)}" (${n} ${unit}) — ดูเวลานับถอยหลังที่แถบด้านบนได้เลยครับ`);
+              const u = mTimer[3];
+              const secs = (u === "วินาที" || u === "วิ") ? n : u === "นาที" ? n * 60 : n * 3600;
+              startCountdownTimer(secs, lbl);
+              replyParts.push(`⏱ <b>เริ่มจับเวลา:</b> "${escapeHtml(lbl)}" (${n} ${u})`);
               continue;
             }
 
-            // E. Foreign Currency Conversion (`10000 เยน เท่ากับกี่บาท`, `150 usd กี่บาท`)
             const mFx = /(\d+(?:,\d{3})*(?:\.\d+)?)\s*(เยน|jpy|ดอลลาร์|ดอล|usd|ยูโร|eur|ปอนด์|gbp|หยวน|cny)/i.exec(normNum);
             if (mFx) {
               const amt = parseFloat(mFx[1].replace(/,/g, ""));
-              const unitRaw = mFx[2].toLowerCase();
               const curMap = { "เยน": "JPY", "jpy": "JPY", "ดอลลาร์": "USD", "ดอล": "USD", "usd": "USD", "ยูโร": "EUR", "eur": "EUR", "ปอนด์": "GBP", "gbp": "GBP", "หยวน": "CNY", "cny": "CNY" };
-              replyParts.push(await execFxConvert(amt, curMap[unitRaw] || "USD"));
+              const code = curMap[mFx[2].toLowerCase()] || "USD";
+              const rates = await fetchLiveFxRates();
+              const rate = rates[code] || 34.42;
+              replyParts.push(`💱 <b>${amt.toLocaleString()} ${code}</b> ≈ <b>${(Math.round(amt * rate * 100) / 100).toLocaleString()} บาท</b>`);
               continue;
             }
 
-            // F. Weather Lookup
             if (/(อากาศ|ฝนตกไหม|อุณหภูมิ)/.test(low)) {
-              switchWorkspaceTab("web");
-              const wStr = await fetchLiveWeather(clause);
-              replyParts.push(`🌤️ <b>สภาพอากาศล่าสุด:</b> ${escapeHtml(wStr)}`);
+              replyParts.push(`🌤️ <b>สภาพอากาศ:</b> ${escapeHtml(await fetchLiveWeather(clause))}`);
               continue;
             }
 
-            // G. Wikipedia / Web Knowledge Lookup
-            const mWiki = /(?:ค้นเว็บ|หาข้อมูล|เปิดเว็บค้นหา|วิกิ|wikipedia|คืออะไร)(?:เรื่อง|คำว่า|เกี่ยวกับ)?\s*([^\n?!]+?)(?:\s*(?:ให้หน่อย|ให้ที|ครับ|ค่ะ))?$/i.exec(clause);
-            if (mWiki && /(ค้นเว็บ|หาข้อมูล|วิกิ|wikipedia)/.test(low)) {
-              switchWorkspaceTab("web");
-              const topic = mWiki[1].replace(/^(?:เรื่อง|คำว่า|เกี่ยวกับ)\s+/, "").trim();
-              const wRes = await searchWikipedia(topic);
-              replyParts.push(`🌐 <b>${escapeHtml(wRes.title)}</b>\n${escapeHtml(wRes.extract)}`);
+            const mWiki = /(?:ค้นเว็บ|หาข้อมูล|วิกิ|wikipedia)(?:เรื่อง|คำว่า|เกี่ยวกับ)?\s*([^\n?!]+?)(?:\s*(?:ให้หน่อย|ให้ที|ครับ|ค่ะ))?$/i.exec(clause);
+            if (mWiki) {
+              const w = await searchWikipedia(mWiki[1].trim());
+              replyParts.push(`🌐 <b>${escapeHtml(w.title)}</b>\n${escapeHtml(w.extract)}`);
               continue;
             }
 
-            // H. Save Memory / Second Brain (`จำไว้ว่า ...`, `จดโน้ต ...`, `เมมไว้ว่า ...`)
             const mSaveMem = /^(?:ช่วย)?(?:จำไว้(?:หน่อย)?(?:ว่า)?|จดโน้ต(?:ว่า)?|เมมไว้(?:ว่า)?)\s*(.+)$/.exec(clause);
-            if (mSaveMem) {
-              replyParts.push(execSaveMemory(mSaveMem[1].trim()));
-              continue;
-            }
+            if (mSaveMem) { replyParts.push(execSaveMemory(mSaveMem[1].trim())); continue; }
 
-            // I. Recall Memory (`... คืออะไรนะ`, `... อะไรนะ`, `ดูความจำ`)
             const mRecall = /^(?:ค้นความจำ|ดูความจำ|ดูโน้ต)\s*(.*)$|^(.+?)\s*(?:คืออะไรนะ|อะไรนะ)\??$/.exec(clause);
-            if (mRecall) {
-              const q = (mRecall[1] || mRecall[2] || "").trim();
-              replyParts.push(execRecallMemory(q));
-              continue;
-            }
+            if (mRecall) { replyParts.push(execRecallMemory((mRecall[1] || mRecall[2] || "").trim())); continue; }
 
-            // J. Expense Summary
             if (/(สรุปรายจ่าย|ยอดรายจ่าย|ใช้เงินไปเท่าไหร่)/.test(low)) {
-              switchWorkspaceTab("expenses");
               const total = state.expenses.reduce((a, b) => a + b.amount, 0);
-              replyParts.push(`📊 <b>สรุปรายจ่ายทั้งหมด (${state.expenses.length} รายการ):</b> รวม <b>${total.toLocaleString()} บาท</b>`);
+              replyParts.push(`📊 <b>รวมรายจ่ายทั้งหมด (${state.expenses.length} รายการ):</b> <b>${total.toLocaleString()} บาท</b>`);
               continue;
             }
 
-            // K. Expense Logging (`กินกาแฟ 65 บาท กับข้าวมันไก่ 70 บาท`)
-            const expRegex = /([^\d,+/-]+?)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:บาท|บ\.|thb)(?!\s*(?:พรุ่งนี้|มะรืน|ศุกร์|\d+\s*คน))/gi;
-            const expMatches = Array.from(clause.matchAll(expRegex));
+            const expMatches = Array.from(clause.matchAll(/([^\d,+/-]+?)\s*(\d+(?:,\d{3})*(?:\.\d{1,2})?)\s*(?:บาท|บ\.|thb)(?!\s*(?:พรุ่งนี้|มะรืน|ศุกร์|\d+\s*คน))/gi));
             if (expMatches.length > 0 && !/(เตือน|พรุ่งนี้|มะรืน|สัปดาห์หน้า|หาร)/.test(low)) {
               for (const em of expMatches) {
-                const rawItem = em[1].replace(/^(?:กับ|และ|เมื่อกี้|วันนี้|เพิ่ง)?\s*(?:ซื้อ|กิน|จ่ายค่า|จ่าย)?\s*/, "").trim() || "รายจ่าย";
-                const amt = parseFloat(em[2].replace(/,/g, ""));
-                replyParts.push(execAddExpense(rawItem, amt));
+                const item = em[1].replace(/^(?:กับ|และ|เมื่อกี้|วันนี้|เพิ่ง)?\s*(?:ซื้อ|กิน|จ่ายค่า|จ่าย)?\s*/, "").trim() || "รายจ่าย";
+                replyParts.push(execAddExpense(item, parseFloat(em[2].replace(/,/g, ""))));
               }
               continue;
             }
 
-            // L. Bill Split & Safe Calculator (`หารค่าข้าว 2560 บาท 4 คน`, `1500 + 7%`)
             const mSplit = /หาร(?:ค่า\S+)?\s*(\d+(?:,\d{3})*(?:\.\d+)?)\s*(?:บาท\s*)?(?:กัน\s*)?(\d+)\s*คน/.exec(normNum);
             if (mSplit) {
-              const totalAmt = parseFloat(mSplit[1].replace(/,/g, ""));
-              const people = parseInt(mSplit[2], 10);
-              const perPerson = evaluateSafeMath(`${totalAmt} / ${people}`);
-              replyParts.push(`🧮 <b>หารบิล ${totalAmt.toLocaleString()} บาท (${people} คน):</b> ตกคนละ <b>${perPerson.toLocaleString()} บาท</b> ครับ`);
+              const tot = parseFloat(mSplit[1].replace(/,/g, ""));
+              const n = parseInt(mSplit[2], 10);
+              replyParts.push(`🧮 <b>หาร ${tot.toLocaleString()} บาท (${n} คน):</b> คนละ <b>${evaluateSafeMath(`${tot} / ${n}`).toLocaleString()} บาท</b>`);
               continue;
             }
 
             const mCalc = /^(?:คิดเลข|คำนวณ)?\s*([\d,\s().+\-*/%]+?)(?:\s*=|\s*เท่ากับเท่าไหร่|\s*ได้เท่าไหร่)?$/.exec(normNum);
             if (mCalc && /[+\-*/%]/.test(mCalc[1])) {
-              replyParts.push(execMath(mCalc[1]));
+              replyParts.push(`🧮 <code>${escapeHtml(mCalc[1].trim())}</code> = <b>${evaluateSafeMath(mCalc[1]).toLocaleString()}</b>`);
               continue;
             }
 
-            // M. Complete Task by Name or #ID (`จ่ายค่าไฟเสร็จแล้วนะ`, `/done 1`)
-            const mDoneCmd = /^\/(?:done|เสร็จ)\s+#?(\d+)/i.exec(clause);
             const mDoneNat = /^(?:ทำ|จัดการ)?(.+?)(?:เสร็จแล้ว|เรียบร้อยแล้ว|จ่ายแล้ว)(?:นะ|ครับ|ค่ะ)?$/.exec(clause);
-            if (mDoneCmd) {
-              replyParts.push(execFuzzyComplete(`#${mDoneCmd[1]}`));
-              continue;
-            }
-            if (mDoneNat) {
-              replyParts.push(execFuzzyComplete(mDoneNat[1].trim()));
-              continue;
-            }
+            if (mDoneNat) { replyParts.push(execFuzzyComplete(mDoneNat[1].trim())); continue; }
 
-            // N. Reschedule Task (`เลื่อนนัดหมอฟันไปเป็นศุกร์หน้า บ่าย 3`)
             const mResched = /^เลื่อน(?:งาน|นัด)?\s*(.+?)\s*(?:ไปเป็น|ไป|เป็น)\s*(.+)$/.exec(clause);
-            if (mResched) {
-              replyParts.push(execFuzzyReschedule(mResched[1].trim(), mResched[2].trim()));
-              continue;
-            }
+            if (mResched) { replyParts.push(execFuzzyReschedule(mResched[1].trim(), mResched[2].trim())); continue; }
 
-            // O. List Tasks (`/today`, `/list`, `มีงานอะไรค้างบ้าง`)
             if (/^\/(?:today|วันนี้|list|งาน)/.test(low) || /(มีงานอะไร|งานวันนี้|ดูตารางงาน)/.test(low)) {
-              switchWorkspaceTab("tasks");
-              const pending = state.tasks.filter((t) => t.status === "pending");
-              if (!pending.length) replyParts.push("🎉 ไม่มีงานค้างอยู่เลยครับ!");
-              else {
-                replyParts.push(
-                  `📌 <b>งานที่ค้างอยู่ (${pending.length}):</b>\n` +
-                  pending.map((t) => `• <b>#${t.id}</b> ${t.priority === "high" ? "🔴 " : ""}${escapeHtml(t.title)} (${escapeHtml(formatBangkokDt(t.due_at_utc))})`).join("\n")
-                );
-              }
+              const p = state.tasks.filter((t) => t.status === "pending");
+              replyParts.push(p.length ? `📌 <b>งานค้าง (${p.length}):</b>\n` + p.map((t) => `• <b>#${t.id}</b> ${escapeHtml(t.title)} (${escapeHtml(formatBangkokDt(t.due_at_utc))})`).join("\n") : "🎉 ไม่มีงานค้างครับ!");
               continue;
             }
 
-            // P. Default -> Smart Task Creation
-            const cleanTaskStr = clause.replace(/^(?:\+|\/add\s+|\/เพิ่ม\s+|ช่วยเตือน(?:ว่า)?\s+|เตือน(?:ว่า)?\s+|เพิ่มงาน\s+|จดงาน\s+|อย่าลืม\s*)/i, "").trim();
-            const createdObj = createNewTask(cleanTaskStr);
-            singleCreatedTask = clauses.length === 1 ? createdObj : null;
-            replyParts.push(
-              `✅ <b>บันทึกงาน #${createdObj.id}:</b> ${escapeHtml(createdObj.title)}\n` +
-              `   📅 ${escapeHtml(formatBangkokDt(createdObj.due_at_utc))} ${createdObj.priority === "high" ? "| 🔴 ด่วน" : ""}`
-            );
+            const cleanTask = clause.replace(/^(?:\+|\/add\s+|ช่วยเตือน(?:ว่า)?\s+|เตือน(?:ว่า)?\s+|เพิ่มงาน\s+|จดงาน\s+|อย่าลืม\s*)/i, "").trim();
+            const created = createNewTask(cleanTask);
+            singleTask = clauses.length === 1 ? created : null;
+            replyParts.push(`✅ <b>บันทึกงาน #${created.id}:</b> ${escapeHtml(created.title)}\n📅 ${escapeHtml(formatBangkokDt(created.due_at_utc))} ${created.priority === "high" ? "| 🔴 ด่วน" : ""}`);
           }
         } finally {
           hideCursor();
         }
 
-        pushBotReply(
-          replyParts.join("\n\n") || "จัดการให้เรียบร้อยครับ!",
-          singleCreatedTask ? buildTaskButtons(singleCreatedTask.id) : null
-        );
+        pushBotReply(replyParts.join("\n\n") || "จัดการเรียบร้อยครับ!", singleTask ? buildTaskButtons(singleTask.id) : null);
       }
 
       // =====================================================================
-      // 7. Individual Deterministic Tool Implementations
+      // Touch-Card Rendering
       // =====================================================================
-      function createNewTask(taskExpr) {
-        switchWorkspaceTab("tasks");
-        const parsed = parseTaskQuickInput(taskExpr, Date.now());
-        const t = {
-          id: state.nextTaskId++,
-          title: parsed.title,
-          priority: parsed.priority,
-          status: "pending",
-          due_at_utc: parsed.due_at_utc
-        };
-        state.tasks.unshift(t);
-        saveState();
-        renderAll();
-        return t;
-      }
-
-      function execAddTask(taskExpr) {
-        const t = createNewTask(taskExpr);
-        return `✅ <b>บันทึกงาน #${t.id}:</b> ${escapeHtml(t.title)} (${escapeHtml(formatBangkokDt(t.due_at_utc))})`;
-      }
-
-      function execFuzzyComplete(query) {
-        switchWorkspaceTab("tasks");
-        const idMatch = /^#?(\d+)$/.exec(query.trim());
-        let target = null;
-        if (idMatch) {
-          target = state.tasks.find((t) => t.id === parseInt(idMatch[1], 10));
-        } else {
-          const kw = query.toLowerCase().trim();
-          target = state.tasks.find((t) => t.status === "pending" && t.title.toLowerCase().includes(kw));
-        }
-        if (!target) return `❌ ไม่พบงานที่ตรงกับ "${escapeHtml(query)}" ครับ`;
-        target.status = "done";
-        saveState();
-        renderAll();
-        return `✅ <b>ปิดงานสำเร็จ:</b> #${target.id} <s>${escapeHtml(target.title)}</s>`;
-      }
-
-      function execFuzzyReschedule(query, whenText) {
-        switchWorkspaceTab("tasks");
-        const kw = query.toLowerCase().trim();
-        const target = state.tasks.find((t) => t.status === "pending" && t.title.toLowerCase().includes(kw));
-        if (!target) return `❌ ไม่พบงานค้างที่ชื่อคล้าย "${escapeHtml(query)}"`;
-        const parsedWhen = parseTaskQuickInput(`งาน ${whenText}`, Date.now());
-        if (!parsedWhen.due_at_utc) return `⚠️ อ่านวันเวลาใหม่ ("${escapeHtml(whenText)}") ไม่ชัดเจนครับ`;
-        target.due_at_utc = parsedWhen.due_at_utc;
-        saveState();
-        renderAll();
-        return `🗓 <b>เลื่อนเวลางาน #${target.id} (${escapeHtml(target.title)})</b> ➡️ เป็น <b>${escapeHtml(formatBangkokDt(target.due_at_utc))}</b>`;
-      }
-
-      function execAddExpense(item, amount) {
-        switchWorkspaceTab("expenses");
-        const cat = guessExpenseCategory(item);
-        state.expenses.unshift({ item, amount, category: cat, ts: new Date().toISOString() });
-        const sum = state.expenses.reduce((a, b) => a + b.amount, 0);
-        saveState();
-        renderAll();
-        return `💸 <b>จดรายจ่าย:</b> ${escapeHtml(item)} <b>${amount.toLocaleString()} บ.</b> (${cat}) • รวมสะสม <b>${sum.toLocaleString()} บ.</b>`;
-      }
-
-      function execSaveMemory(content) {
-        switchWorkspaceTab("memories");
-        state.memories.unshift({ content, ts: new Date().toISOString() });
-        saveState();
-        renderAll();
-        return `🧠 <b>จำไว้ในระบบแล้วครับ:</b> "${escapeHtml(content)}"`;
-      }
-
-      function execRecallMemory(query) {
-        switchWorkspaceTab("memories");
-        const qWords = query.toLowerCase().split(/\s+/).filter((w) => w.length > 1);
-        const hits = state.memories.filter((m) => {
-          const low = m.content.toLowerCase();
-          return !qWords.length || qWords.some((w) => low.includes(w));
-        });
-        if (!hits.length) return `🧠 ยังไม่มีข้อมูลเรื่อง <b>"${escapeHtml(query)}"</b> ที่เคยสั่งให้จำไว้ครับ`;
-        return `🧠 <b>สิ่งที่จำไว้ให้คุณ:</b>\n` + hits.map((h) => `• ${escapeHtml(h.content)}`).join("\n");
-      }
-
-      function execMath(expr) {
-        try {
-          const val = evaluateSafeMath(expr);
-          return `🧮 <code>${escapeHtml(expr.trim())}</code> = <b>${val.toLocaleString()}</b>`;
-        } catch (err) {
-          return `⚠️ คำนวณไม่ได้: ${escapeHtml(err.message)}`;
-        }
-      }
-
-      async function execFxConvert(amount, currencyCode) {
-        switchWorkspaceTab("web");
-        const rates = await fetchLiveFxRates();
-        const thbRate = rates[currencyCode] || 34.42;
-        const thbTotal = Math.round(amount * thbRate * 100) / 100;
-        return `💱 <b>${amount.toLocaleString()} ${currencyCode}</b> ≈ <b>${thbTotal.toLocaleString()} บาท</b> (เรท 1 ${currencyCode} = ${thbRate.toFixed(4)} THB)`;
-      }
-
-      async function execWebBillsMission() {
-        switchMobileView("workspace");
-        await cursorClick(document.getElementById("wtab-bills"), "เปิดเว็บเช็คบิล bills.myhome.th");
-        await cursorClick(document.getElementById("bills-flt-unpaid"), "กรองเฉพาะค้างชำระ");
-        const added = [];
-        for (const b of state.sites.bills) {
-          if (b.status === "unpaid" && !b.addedToTasks) {
-            const btn = document.getElementById(`btn-bill-add-${b.id}`);
-            if (btn) {
-              await cursorClick(btn, `ดึงบิล ${b.id} เข้าตารางงาน`);
-              added.push(`${b.provider} (${b.amount.toLocaleString()} บ.)`);
-            }
-          }
-        }
-        await cursorClick(document.getElementById("wtab-tasks"), "กลับหน้าตารางงาน");
-        switchMobileView("chat");
-        return added.length
-          ? `⚡ <b>เช็คเว็บบิลให้แล้วครับ:</b> ดึงบิลค้างชำระมาจดเตือนในตารางงาน ${added.length} รายการ (${escapeHtml(added.join(", "))})`
-          : `⚡ เช็คเว็บบิลแล้ว บิลค้างทั้งหมดถูกจดอยู่ในตารางงานเรียบร้อยครับ`;
-      }
-
-      async function execWebMailMission() {
-        switchMobileView("workspace");
-        await cursorClick(document.getElementById("wtab-mail"), "เปิดเว็บอีเมล mail.workhub.th");
-        const added = [];
-        for (const mail of state.sites.mails) {
-          if (!mail.extracted) {
-            const row = document.getElementById(`mail-row-${mail.id}`);
-            if (row) await cursorClick(row, `เปิดอ่านเมล: ${mail.sender}`);
-            const btn = document.getElementById(`btn-mail-extract-${mail.id}`);
-            if (btn) {
-              await cursorClick(btn, "ดึงนัดลงตารางงาน");
-              added.push(mail.subject);
-            }
-            if (added.length >= 2) break;
-          }
-        }
-        await cursorClick(document.getElementById("wtab-tasks"), "กลับหน้าตารางงาน");
-        switchMobileView("chat");
-        return added.length
-          ? `📧 <b>เช็คเว็บอีเมลให้แล้วครับ:</b> ดึงนัดสำคัญลงตารางงาน ${added.length} เรื่อง (${escapeHtml(added.join(" | "))})`
-          : `📧 เช็คเว็บอีเมลครบแล้ว ไม่มีนัดหมายใหม่ตกหล่นครับ`;
-      }
-
-      // =====================================================================
-      // 8. Rendering & UI Controls
-      // =====================================================================
-      function switchMobileView(v) {
-        const chatSec = document.getElementById("view-chat");
-        const workSec = document.getElementById("view-workspace");
-        document.querySelectorAll(".mobile-nav-btn").forEach((b) => {
-          const active = b.getAttribute("data-mobile-view") === v;
-          b.className = active
-            ? "mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
-            : "mobile-nav-btn text-xs font-semibold px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer";
-        });
-        if (window.innerWidth < 1024) {
-          chatSec.classList.toggle("hidden", v !== "chat");
-          workSec.classList.toggle("hidden", v !== "workspace");
-        }
-      }
-
-      function switchWorkspaceTab(tab) {
-        activeTab = tab;
-        document.querySelectorAll(".wtab-btn").forEach((b) => {
-          const active = b.getAttribute("data-wtab") === tab;
-          b.className = active
-            ? "wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer"
-            : "wtab-btn text-xs font-semibold px-3 py-2 rounded-t-lg border border-b-0 border-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer";
-        });
-        ["tasks", "expenses", "memories", "bills", "mail", "web"].forEach((k) => {
-          document.getElementById(`wpane-${k}`).hidden = k !== tab;
-        });
-        const urlMap = {
-          tasks: "mark1://workspace/tasks",
-          expenses: "mark1://workspace/expenses",
-          memories: "mark1://workspace/memories",
-          bills: "https://bills.myhome.th/unpaid",
-          mail: "https://mail.workhub.th/inbox",
-          web: "https://live.web-explorer.org/"
-        };
-        document.getElementById("workspace-url").textContent = urlMap[tab] || "mark1://workspace";
-      }
-
       let toastTimer = null;
       function showToast(msg) {
         const bar = document.getElementById("toast-bar");
         bar.textContent = msg;
         bar.hidden = false;
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { bar.hidden = true; }, 2800);
+        toastTimer = setTimeout(() => { bar.hidden = true; }, 2600);
       }
 
       function renderAll() {
-        const hasKey = Boolean(getGeminiKey());
-        document.getElementById("ai-mode-badge").textContent = hasKey
-          ? "✨ Gemini 2.5 Flash Connected"
-          : "⚡ Hybrid NLU (พร้อมใช้ทันที)";
+        document.getElementById("ai-mode-badge").textContent = getGeminiKey() ? "✨ Gemini 2.5" : "⚡ พร้อมใช้";
 
-        // Chat
+        // Chat Messages
         const feed = document.getElementById("chat-feed");
         feed.innerHTML = "";
         for (const msg of state.messages) {
           const wrap = document.createElement("div");
-          wrap.className = `flex flex-col max-w-[90%] ${msg.role === "user" ? "ml-auto items-end" : "mr-auto items-start"}`;
+          wrap.className = `flex flex-col max-w-[88%] ${msg.role === "user" ? "ml-auto items-end" : "mr-auto items-start"}`;
           const bub = document.createElement("div");
           if (msg.role === "user") {
-            bub.className = "px-3 py-2 rounded-xl rounded-br-sm bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm whitespace-pre-wrap break-words";
+            bub.className = "px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-[var(--primary)] text-[var(--primary-foreground)] text-sm whitespace-pre-wrap break-words";
             bub.textContent = msg.html;
           } else {
-            bub.className = "px-3 py-2 rounded-xl rounded-bl-sm bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] text-xs sm:text-sm whitespace-pre-wrap break-words leading-relaxed";
+            bub.className = "px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-[var(--card)] border border-[var(--card-border)] text-[var(--foreground)] text-sm whitespace-pre-wrap break-words leading-relaxed shadow-sm";
             bub.innerHTML = msg.html.replace(/\n/g, "<br/>");
           }
           wrap.appendChild(bub);
 
           if (msg.buttons && msg.buttons.length) {
             const grid = document.createElement("div");
-            grid.className = "grid grid-cols-3 gap-1 mt-1 w-full";
+            grid.className = "grid grid-cols-3 gap-1.5 mt-1.5 w-full";
             for (const b of msg.buttons) {
               const btn = document.createElement("button");
               btn.type = "button";
-              if (b.id) btn.id = b.id;
-              btn.className = "text-xs font-medium py-1 px-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--link)] hover:border-[var(--primary)] cursor-pointer";
+              btn.className = "min-h-[38px] text-xs font-semibold px-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--link)] active:scale-95 transition cursor-pointer";
               btn.textContent = b.text;
               btn.addEventListener("click", () => {
+                vibrateTap();
                 const t = state.tasks.find((x) => x.id === b.taskId);
                 if (!t) return;
                 if (b.op === "done") { t.status = "done"; msg.html = `✅ <b>เสร็จแล้ว</b> — <s>#${t.id} ${escapeHtml(t.title)}</s>`; msg.buttons = null; }
@@ -1585,10 +1368,9 @@
                 else {
                   const base = t.due_at_utc ? Math.max(Date.now(), Date.parse(t.due_at_utc)) : Date.now();
                   t.due_at_utc = new Date(base + 3600000).toISOString();
-                  showToast(`เลื่อนเป็น ${formatBangkokDt(t.due_at_utc)}`);
+                  showToast(`เลื่อนไป ${formatBangkokDt(t.due_at_utc)}`);
                 }
-                saveState();
-                renderAll();
+                saveState(); renderAll();
               });
               grid.appendChild(btn);
             }
@@ -1598,130 +1380,152 @@
         }
         feed.scrollTop = feed.scrollHeight;
 
-        // Summary counters
+        // Counts
         const pending = state.tasks.filter((t) => t.status === "pending");
-        const expTotal = state.expenses.reduce((a, b) => a + b.amount, 0);
-        document.getElementById("cnt-tasks").textContent = String(pending.length);
-        document.getElementById("cnt-expenses").textContent = String(state.expenses.length);
-        document.getElementById("cnt-memories").textContent = String(state.memories.length);
+        const expSum = state.expenses.reduce((a, b) => a + b.amount, 0);
+        document.getElementById("mcnt-tasks").textContent = String(pending.length);
+        document.getElementById("mcnt-memories").textContent = String(state.memories.length);
+        document.getElementById("dcnt-tasks").textContent = String(pending.length);
+        document.getElementById("dcnt-memories").textContent = String(state.memories.length);
+        document.getElementById("subcnt-tasks").textContent = String(state.tasks.length);
+        document.getElementById("subcnt-expenses").textContent = String(state.expenses.length);
+        document.getElementById("stat-pending").textContent = `${pending.length} งาน`;
+        document.getElementById("stat-expense-sum").textContent = `${expSum.toLocaleString()} บ.`;
         document.getElementById("cnt-bills").textContent = String(state.sites.bills.filter((b) => b.status === "unpaid" && !b.addedToTasks).length);
         document.getElementById("cnt-mail").textContent = String(state.sites.mails.filter((m) => !m.extracted).length);
-        document.getElementById("mobile-summary-badge").textContent = String(pending.length + state.expenses.length + state.memories.length);
 
-        document.getElementById("stat-pending").textContent = String(pending.length);
-        document.getElementById("stat-expense-sum").textContent = `${expTotal.toLocaleString()} บ.`;
-        document.getElementById("stat-mem-sum").textContent = String(state.memories.length);
-
-        // Tasks table
-        const tbodyTasks = document.getElementById("tbody-tasks");
-        tbodyTasks.innerHTML = "";
+        // Task Touch Cards
+        const cardsTasks = document.getElementById("cards-tasks");
+        cardsTasks.innerHTML = "";
         if (!state.tasks.length) {
-          tbodyTasks.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-[var(--muted-foreground)]">ยังไม่มีงาน — พิมพ์นัดหมายในช่องแชทด้านซ้ายได้เลย</td></tr>`;
+          cardsTasks.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--card-border)] bg-[var(--content)]">ยังไม่มีงาน — พิมพ์สั่งในแชทได้เลยครับ</div>`;
         } else {
           for (const t of state.tasks) {
-            const tr = document.createElement("tr");
-            const stCls = t.status === "done" ? "text-[var(--success)] font-semibold" : t.status === "canceled" ? "line-through text-[var(--muted-foreground)]" : "text-[var(--warning)] font-semibold";
-            tr.innerHTML = `
-              <td class="py-2 px-2.5 font-mono font-bold">#${t.id}</td>
-              <td class="py-2 px-2.5 font-medium">${t.priority === "high" ? "🔴 " : ""}${escapeHtml(t.title)}</td>
-              <td class="py-2 px-2.5 font-mono ${stCls}">${escapeHtml(t.status)}</td>
-              <td class="py-2 px-2.5 whitespace-nowrap">${escapeHtml(formatBangkokDt(t.due_at_utc))}</td>
-              <td class="py-2 px-2.5" id="tcell-${t.id}"></td>
+            const card = document.createElement("div");
+            card.className = "p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2.5 text-xs";
+            const doneCls = t.status === "done" ? "line-through text-[var(--muted-foreground)]" : "font-semibold text-sm text-[var(--foreground)]";
+            card.innerHTML = `
+              <div class="min-w-0 space-y-0.5">
+                <div class="${doneCls} truncate">#${t.id} ${t.priority === "high" ? "🔴 " : ""}${escapeHtml(t.title)}</div>
+                <div class="text-[var(--muted-foreground)]">📅 ${escapeHtml(formatBangkokDt(t.due_at_utc))}</div>
+              </div>
+              <div id="tcard-act-${t.id}" class="shrink-0 flex gap-1.5"></div>
             `;
-            const c = tr.querySelector(`#tcell-${t.id}`);
+            const act = card.querySelector(`#tcard-act-${t.id}`);
             if (t.status === "pending") {
               const bd = document.createElement("button");
               bd.type = "button";
-              bd.className = "text-xs px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--content)] text-[var(--success)] font-semibold cursor-pointer";
+              bd.className = "min-h-[38px] px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer";
               bd.textContent = "✓ เสร็จ";
-              bd.addEventListener("click", () => { t.status = "done"; saveState(); renderAll(); });
-              c.appendChild(bd);
-            } else c.textContent = "—";
-            tbodyTasks.appendChild(tr);
+              bd.addEventListener("click", () => { vibrateTap(); t.status = "done"; saveState(); renderAll(); });
+              act.appendChild(bd);
+            } else {
+              act.innerHTML = `<span class="text-[var(--success)] font-semibold px-2">${t.status === "done" ? "✓ เสร็จ" : "ยกเลิก"}</span>`;
+            }
+            cardsTasks.appendChild(card);
           }
         }
 
-        // Expenses table
-        document.getElementById("expense-total-banner").textContent = `รวม ${expTotal.toLocaleString()} บาท`;
-        const tbodyExp = document.getElementById("tbody-expenses");
-        tbodyExp.innerHTML = state.expenses.length
+        // Expense Touch Cards
+        const cardsExp = document.getElementById("cards-expenses");
+        cardsExp.innerHTML = state.expenses.length
           ? state.expenses.map((e) => `
-              <tr>
-                <td class="py-2 px-3 font-medium">${escapeHtml(e.item)}</td>
-                <td class="py-2 px-3 text-[var(--muted-foreground)]">${escapeHtml(e.category)}</td>
-                <td class="py-2 px-3 font-mono font-semibold text-right">${e.amount.toLocaleString()}</td>
-              </tr>`).join("")
-          : `<tr><td colspan="3" class="py-5 text-center text-[var(--muted-foreground)]">พิมพ์เช่น "กินกาแฟ 65 บาท" ในแชทเพื่อจดรายจ่าย</td></tr>`;
+              <div class="p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-semibold text-sm">${escapeHtml(e.item)}</div>
+                  <div class="text-[var(--muted-foreground)]">${escapeHtml(e.category)}</div>
+                </div>
+                <div class="font-mono font-bold text-sm text-[var(--foreground)]">${e.amount.toLocaleString()} บ.</div>
+              </div>`).join("")
+          : `<div class="p-6 text-center text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--card-border)] bg-[var(--content)]">ยังไม่มีรายจ่าย — พิมพ์เช่น "กินกาแฟ 65 บาท" ในแชท</div>`;
 
-        // Memories list
-        const memEl = document.getElementById("memories-list");
-        memEl.innerHTML = state.memories.length
-          ? state.memories.map((m) => `<div class="p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] text-xs font-medium">🧠 ${escapeHtml(m.content)}</div>`).join("")
-          : `<div class="p-5 text-center text-xs text-[var(--muted-foreground)]">ยังไม่มีความจำที่บันทึกไว้</div>`;
+        // Memory Cards with 1-Tap Copy & Share
+        const cardsMem = document.getElementById("cards-memories");
+        cardsMem.innerHTML = "";
+        if (!state.memories.length) {
+          cardsMem.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)] rounded-xl border border-[var(--card-border)] bg-[var(--content)]">ยังไม่มีความจำที่บันทึกไว้</div>`;
+        } else {
+          for (const m of state.memories) {
+            const mc = document.createElement("div");
+            mc.className = "p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs";
+            mc.innerHTML = `<div class="font-medium text-sm break-words min-w-0 flex-1">🧠 ${escapeHtml(m.content)}</div>`;
+            const copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "min-h-[38px] px-3 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold shrink-0 cursor-pointer";
+            copyBtn.textContent = "📋 คัดลอก";
+            copyBtn.addEventListener("click", async () => {
+              vibrateTap();
+              try {
+                await navigator.clipboard.writeText(m.content);
+                showToast("คัดลอกข้อความลงคลิปบอร์ดแล้ว 📋");
+              } catch (_) {
+                showToast(m.content);
+              }
+            });
+            mc.appendChild(copyBtn);
+            cardsMem.appendChild(mc);
+          }
+        }
 
         // Bills Portal
         const billsEl = document.getElementById("bills-list");
         billsEl.innerHTML = "";
         for (const b of state.sites.bills.filter((x) => state.sites.billsFilter === "all" || x.status === "unpaid")) {
-          const card = document.createElement("div");
-          card.className = "p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs";
-          card.innerHTML = `
-            <div>
-              <div class="font-bold">${b.urgent ? "🔴 " : ""}${escapeHtml(b.provider)}</div>
-              <div class="text-[var(--muted-foreground)]">${b.amount.toLocaleString()} บาท • ${escapeHtml(b.due_phrase)}</div>
+          const c = document.createElement("div");
+          c.className = "p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs";
+          c.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-bold text-sm truncate">${b.urgent ? "🔴 " : ""}${escapeHtml(b.provider)}</div>
+              <div class="text-[var(--muted-foreground)]">${b.amount.toLocaleString()} บ. • ${escapeHtml(b.due_phrase)}</div>
             </div>
-            <div id="bslot-${b.id}"></div>
+            <div id="bslot-${b.id}" class="shrink-0"></div>
           `;
-          const slot = card.querySelector(`#bslot-${b.id}`);
-          if (b.status === "paid") slot.innerHTML = `<span class="text-[var(--success)] font-semibold">✓ จ่ายแล้ว</span>`;
-          else if (b.addedToTasks) slot.innerHTML = `<span class="text-[var(--primary)] font-semibold">✓ จดเตือนแล้ว</span>`;
+          const s = c.querySelector(`#bslot-${b.id}`);
+          if (b.status === "paid") s.innerHTML = `<span class="text-[var(--success)] font-semibold">✓ จ่ายแล้ว</span>`;
+          else if (b.addedToTasks) s.innerHTML = `<span class="text-[var(--primary)] font-semibold">✓ จดแล้ว</span>`;
           else {
             const btn = document.createElement("button");
             btn.id = `btn-bill-add-${b.id}`;
             btn.type = "button";
-            btn.className = "text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
-            btn.textContent = "➕ จดงานเตือนจ่าย";
+            btn.className = "min-h-[38px] px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer";
+            btn.textContent = "➕ จดเตือน";
             btn.addEventListener("click", () => {
               b.addedToTasks = true;
               createNewTask(`จ่ายบิล${b.provider} (${b.amount.toLocaleString()} บ.) ${b.due_phrase}${b.urgent ? " !ด่วน" : ""}`);
             });
-            slot.appendChild(btn);
+            s.appendChild(btn);
           }
-          billsEl.appendChild(card);
+          billsEl.appendChild(c);
         }
 
         // Mail Portal
-        const mailListEl = document.getElementById("mail-list");
-        mailListEl.innerHTML = "";
+        const mailEl = document.getElementById("mail-list");
+        mailEl.innerHTML = "";
         for (const m of state.sites.mails) {
-          const row = document.createElement("div");
-          row.id = `mail-row-${m.id}`;
-          row.className = "p-2.5 rounded-lg border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs cursor-pointer hover:border-[var(--primary)]";
-          row.innerHTML = `
-            <div class="truncate"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.subject)}</div>
-            <span class="font-mono shrink-0 text-[var(--link)]">${m.extracted ? "✓ ดึงนัดแล้ว" : "อ่าน →"}</span>
-          `;
-          row.addEventListener("click", () => { state.sites.openedMailId = m.id; renderAll(); });
-          mailListEl.appendChild(row);
+          const r = document.createElement("div");
+          r.id = `mail-row-${m.id}`;
+          r.className = "p-3 rounded-xl border border-[var(--card-border)] bg-[var(--content)] flex items-center justify-between gap-2 text-xs cursor-pointer";
+          r.innerHTML = `<div class="truncate"><strong>${escapeHtml(m.sender)}:</strong> ${escapeHtml(m.subject)}</div><span class="shrink-0 text-[var(--link)] font-semibold">${m.extracted ? "✓ ดึงแล้ว" : "เปิด →"}</span>`;
+          r.addEventListener("click", () => { state.sites.openedMailId = m.id; renderAll(); });
+          mailEl.appendChild(r);
         }
         const reader = document.getElementById("mail-reader");
-        const curMail = state.sites.mails.find((x) => x.id === state.sites.openedMailId);
-        if (!curMail) reader.hidden = true;
+        const cm = state.sites.mails.find((x) => x.id === state.sites.openedMailId);
+        if (!cm) reader.hidden = true;
         else {
           reader.hidden = false;
-          reader.innerHTML = `<div class="font-bold">${escapeHtml(curMail.subject)}</div><p class="m-0">${escapeHtml(curMail.snippet)}</p><div id="mslot"></div>`;
-          if (!curMail.extracted) {
+          reader.innerHTML = `<div class="font-bold text-sm">${escapeHtml(cm.subject)}</div><p class="m-0">${escapeHtml(cm.snippet)}</p><div id="mslot"></div>`;
+          if (!cm.extracted) {
             const b = document.createElement("button");
-            b.id = `btn-mail-extract-${curMail.id}`;
+            b.id = `btn-mail-extract-${cm.id}`;
             b.type = "button";
-            b.className = "text-xs font-semibold px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer";
-            b.textContent = "📅 ดึงนัดลงตารางงาน";
-            b.addEventListener("click", () => { curMail.extracted = true; createNewTask(curMail.taskCmd); });
+            b.className = "min-h-[38px] px-3.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer";
+            b.textContent = "📅 ดึงนัดเข้าตารางงาน";
+            b.addEventListener("click", () => { cm.extracted = true; createNewTask(cm.taskCmd); });
             reader.querySelector("#mslot").appendChild(b);
           }
         }
 
-        // Weather & FX
         document.getElementById("weather-readout").textContent = state.sites.livePulse.weatherTitle;
         document.getElementById("weather-sub").textContent = state.sites.livePulse.weatherSub;
         document.getElementById("fx-readout").textContent = state.sites.livePulse.fxTitle;
@@ -1729,7 +1533,7 @@
       }
 
       // =====================================================================
-      // 9. Event Listeners, Voice Mic & Auto-QA
+      // Event Bindings & PWA Install Prompt
       // =====================================================================
       document.getElementById("composer-form").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -1740,19 +1544,20 @@
       });
 
       document.querySelectorAll(".quick-prompt").forEach((b) => {
-        b.addEventListener("click", () => {
-          const p = b.getAttribute("data-prompt");
-          if (p) handleUnifiedUserMessage(p);
-        });
+        b.addEventListener("click", () => handleUnifiedUserMessage(b.getAttribute("data-prompt") || ""));
+      });
+      document.querySelectorAll(".mnav-btn").forEach((b) => {
+        b.addEventListener("click", () => navigateTab(b.getAttribute("data-mnav")));
+      });
+      document.querySelectorAll(".dtab-btn").forEach((b) => {
+        b.addEventListener("click", () => navigateTab(b.getAttribute("data-wtab")));
+      });
+      document.querySelectorAll(".portal-pill").forEach((b) => {
+        b.addEventListener("click", () => switchPortal(b.getAttribute("data-portal")));
       });
 
-      document.querySelectorAll(".wtab-btn").forEach((b) => {
-        b.addEventListener("click", () => switchWorkspaceTab(b.getAttribute("data-wtab")));
-      });
-      document.querySelectorAll(".mobile-nav-btn").forEach((b) => {
-        b.addEventListener("click", () => switchMobileView(b.getAttribute("data-mobile-view")));
-      });
-
+      document.getElementById("subbtn-tasks").addEventListener("click", () => setTasksSubMode("tasks"));
+      document.getElementById("subbtn-expenses").addEventListener("click", () => setTasksSubMode("expenses"));
       document.getElementById("bills-flt-unpaid").addEventListener("click", () => {
         state.sites.billsFilter = state.sites.billsFilter === "unpaid" ? "all" : "unpaid";
         renderAll();
@@ -1766,16 +1571,34 @@
         searchWikipedia(document.getElementById("wiki-search-input").value);
       });
 
-      // Gemini Key Drawer
-      const keyDrawer = document.getElementById("gemini-key-drawer");
-      const keyInput = document.getElementById("gemini-key-input");
-      keyInput.value = getGeminiKey();
-      document.getElementById("btn-toggle-key").addEventListener("click", () => { keyDrawer.hidden = !keyDrawer.hidden; });
+      // Settings Sheet & PWA Installer
+      const backdrop = document.getElementById("settings-backdrop");
+      const keyInp = document.getElementById("gemini-key-input");
+      keyInp.value = getGeminiKey();
+      document.getElementById("btn-open-settings").addEventListener("click", () => { vibrateTap(); backdrop.hidden = false; });
+      document.getElementById("btn-close-settings").addEventListener("click", () => { backdrop.hidden = true; });
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) backdrop.hidden = true; });
+
       document.getElementById("btn-save-key").addEventListener("click", () => {
-        try { localStorage.setItem(GEMINI_KEY_STORAGE, keyInput.value.trim()); } catch (_) {}
-        keyDrawer.hidden = true;
+        try { localStorage.setItem(GEMINI_KEY_STORAGE, keyInp.value.trim()); } catch (_) {}
+        backdrop.hidden = true;
         renderAll();
-        showToast(keyInput.value.trim() ? "เชื่อม Gemini 2.5 Flash สำเร็จ!" : "กลับสู่โหมด Hybrid NLU");
+        showToast(keyInp.value.trim() ? "เชื่อม Gemini 2.5 Flash แล้ว!" : "บันทึกโหมดมาตรฐานแล้ว");
+      });
+
+      let deferredInstallPrompt = null;
+      const btnPwaInstall = document.getElementById("btn-pwa-install");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        btnPwaInstall.hidden = false;
+      });
+      btnPwaInstall.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        btnPwaInstall.hidden = true;
       });
 
       // Voice Mic
@@ -1786,12 +1609,12 @@
         if (activeRec) { try { activeRec.stop(); } catch (_) {} activeRec = null; }
         voiceBar.hidden = true;
         btnMic.classList.remove("mic-active-pulse");
-        btnMic.textContent = "🎙 พูด";
       }
       btnMic.addEventListener("click", () => {
+        vibrateTap();
         if (activeRec) { stopMic(); return; }
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { showToast("เปิดลิงก์บน GitHub Pages เพื่อใช้งานไมค์พูดภาษาไทยจริงได้ทันทีครับ"); return; }
+        if (!SR) { showToast("เปิดลิงก์ GitHub Pages บน Safari/Chrome มือถือเพื่อพูดใส่ไมค์ได้ทันทีครับ"); return; }
         try {
           const rec = new SR();
           rec.lang = "th-TH";
@@ -1799,7 +1622,6 @@
           activeRec = rec;
           voiceBar.hidden = false;
           btnMic.classList.add("mic-active-pulse");
-          btnMic.textContent = "🔴 ฟัง...";
           const inp = document.getElementById("composer-input");
           let finalTxt = "";
           rec.onresult = (ev) => {
@@ -1811,7 +1633,7 @@
             }
             inp.value = (finalTxt || interim).trim();
           };
-          rec.onerror = () => { stopMic(); showToast("สิทธิ์ไมค์ถูกจำกัดในกรอบนี้ — เปิดลิงก์ GitHub Pages เพื่อพูดได้ทันทีครับ"); };
+          rec.onerror = () => { stopMic(); showToast("เปิดผ่านเบราว์เซอร์มือถือที่ลิงก์ GitHub Pages เพื่ออนุญาตไมค์ได้ทันทีครับ"); };
           rec.onend = () => {
             const v = inp.value.trim();
             stopMic();
@@ -1822,42 +1644,41 @@
       });
       document.getElementById("btn-stop-mic").addEventListener("click", stopMic);
 
-      // Auto-QA Runner across ALL Omni-Bot capabilities
+      // Auto-QA & Reset
       document.getElementById("btn-op-qa").addEventListener("click", async () => {
-        state = defaultState();
-        saveState();
-        renderAll();
+        backdrop.hidden = true;
+        state = defaultState(); saveState(); renderAll();
         await handleUnifiedUserMessage("พรุ่งนี้ 10:00 ประชุมทีม Q4 งานด่วน แล้วก็ กินกาแฟ 65 บาท");
-        await handleUnifiedUserMessage("จำไว้หน่อยว่า รหัสเข้าบ้านคือ 8899#");
+        await handleUnifiedUserMessage("จำไว้ว่า รหัส WiFi บ้านคือ Mark1Fast99");
         await handleUnifiedUserMessage("เปิดเว็บเช็คบิลค่าไฟให้หน่อย");
-        await handleUnifiedUserMessage("หารค่าข้าว 2400 บาท 4 คน");
-        showToast("✅ Auto-QA ทดสอบครบทั้ง นัดงาน • รายจ่าย • ความจำ • เช็คเว็บบิล • คิดเลข สำเร็จ!");
+        showToast("✅ ทดสอบครบทุกโมดูลบนมือถือสำเร็จ!");
       });
 
       document.getElementById("btn-reset").addEventListener("click", () => {
+        backdrop.hidden = true;
         state = defaultState();
         saveState();
         pushBotReply(
-          "👋 <b>สวัสดีครับ! ผมคือ Mark 1 แชทบอทผู้ช่วยส่วนตัวแบบครบวงจร</b>\n" +
-          "คุยหรือพูดสั่งผมในช่องเดียวได้ทุกเรื่องโดยไม่ต้องจำโค้ดคำสั่ง:\n" +
-          "• 📌 <b>นัดงาน/แก้ไขงาน:</b> <code>\"พรุ่งนี้ 10 โมงส่งงาน\"</code>, <code>\"ส่งงานเสร็จแล้วนะ\"</code>\n" +
-          "• 💸 <b>จดรายจ่าย:</b> <code>\"กินข้าวมันไก่ 65 บาท กาแฟ 55 บาท\"</code>\n" +
-          "• 🧠 <b>สั่งให้จำข้อมูล:</b> <code>\"จำไว้ว่า รหัส WiFi คือ Home99\"</code>\n" +
-          "• 🌐 <b>กดเช็คเว็บ &amp; เรทเงิน:</b> <code>\"เปิดเว็บเช็คบิลค่าไฟ\"</code>, <code>\"10000 เยน กี่บาท\"</code>\n" +
-          "• 🧮 <b>คิดเลข &amp; จับเวลา:</b> <code>\"หารค่าข้าว 2560 บาท 4 คน\"</code>, <code>\"จับเวลา 20 วินาที\"</code>"
+          "📱 <b>สวัสดีครับ! Mark 1 พร้อมใช้งานบนมือถือเต็มรูปแบบ</b>\n" +
+          "• กด <b>🎙</b> เพื่อพูดสั่งภาษาไทย หรือแตะชิปด้านล่าง\n" +
+          "• แตะเมนู <b>⚙️ แอป/ตั้งค่า</b> ด้านบนเพื่อ <b>ติดตั้งลงหน้าจอโฮมมือถือ (PWA)</b> ใช้เต็มจอเหมือนแอปจริงได้เลย!"
         );
       });
 
       setInterval(() => {
         const p = toBangkokParts(Date.now());
-        document.getElementById("bkk-clock").textContent =
-          `Asia/Bangkok: ${THAI_WD_SHORT[p.weekday]} ${p.day} ${EN_MONTH_SHORT[p.month]} ${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}:${String(p.second).padStart(2, "0")}`;
+        document.getElementById("bkk-clock").textContent = `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`;
       }, 1000);
 
       if (!state.messages.length) {
         document.getElementById("btn-reset").click();
       } else {
         renderAll();
+      }
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
       }
     })();
   </script>

@@ -1,0 +1,20 @@
+{
+  "name": "Mark 1 — ผู้ช่วย AI ส่วนตัว",
+  "short_name": "Mark 1 AI",
+  "description": "แชทบอทผู้ช่วยส่วนตัวครบวงจร: นัดงาน รายจ่าย ความจำ คิดเลข จับเวลา และสั่งเมาส์ AI เปิดเว็บ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#11161b",
+  "theme_color": "#166963",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
